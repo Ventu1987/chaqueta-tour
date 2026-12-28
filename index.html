@@ -1204,6 +1204,9 @@ input.in:disabled{opacity:.5}
 .cheqr:first-child{border-top:0}
 .cheqr .chk{margin:0;min-width:0}.cheqr .chk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cheqr.no .chk span{color:var(--ink3);text-decoration:line-through}.cheqr small{color:var(--ink3);font-size:12px}
+.chjh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px}
+.chjh .sec-t{margin:0}
+.btn.chadd{width:auto;margin:0;padding:8px 14px;font-size:13.5px;flex:none}
 .njeq{display:flex;gap:6px}.njeq button{flex:1}
 .chnuevo .row2{margin-top:2px}
 .cheqr .pcts{margin:0;flex:none}.cheqr .pcts button{padding:6px 10px;font-size:12.5px}
@@ -4271,11 +4274,11 @@ function vistaChTorneo(){
     <label class="chk"><input type="checkbox" id="chRy" ${R.ryder.on?"checked":""}> Se juega la Pre Ryder en cada fecha</label>
     ${R.ryder.on?`<div class="row3">${n("chRg",R.ryder.gana,"Ganar")}${n("chRe",R.ryder.empate,"Empate")}${n("chRa",R.ryder.ausente,"Si falta el rival")}</div>`:""}
   </div>
-  <div class="sec-t">Jugadores · ${siguen.length}${R.ryder.on?` (Bags ${cnt("bags")} · Resto ${cnt("resto")})`:""}</div>
+  <div class="chjh"><div class="sec-t">Jugadores · ${siguen.length}${R.ryder.on?` (Bags ${cnt("bags")} · Resto ${cnt("resto")})`:""}</div><button class="btn chadd" data-chaddj>+ Agregar jugador</button></div>
   <p class="small muted" style="margin:0 4px 8px">${e.existe?"Los que juegan este torneo.":"Vienen los del último torneo: destildá a los que no siguen."}${R.ryder.on?" Tocá el equipo para cambiarlo.":""}</p>
   <div class="card cheq">${js.map(j=>`<div class="cheqr ${j.sigue?"":"no"}"><label class="chk"><input type="checkbox" data-chsig="${j.id}" ${j.sigue?"checked":""}><span>${esc(nomJ(j.id))}</span></label>
     ${R.ryder.on&&j.sigue?`<div class="pcts"><button data-cheq="${j.id}:bags" class="${j.eq==="bags"?"on b":""}">Bags</button><button data-cheq="${j.id}:resto" class="${j.eq==="resto"?"on r":""}">Resto</button></div>`:j.sigue?"":`<small>no sigue</small>`}</div>`).join("")}</div>
-  <button class="btn sec" id="chAddJ" style="margin-top:10px">+ Agregar jugador</button>
+  <button class="btn sec" data-chaddj style="margin-top:10px">+ Agregar jugador</button>
   <button class="btn" id="chGuardaT" style="margin-top:12px">${e.existe?"Guardar los cambios":"Crear el torneo "+e.t}</button>
   <div class="err">${esc(CH.err)}</div>${vistaChPick()}`;
 }
@@ -4313,7 +4316,7 @@ function ligarChTorneo(){
   const E=CH.ed, jj=id=>E.js.find(j=>j.id===id);
   document.querySelectorAll("[data-cheq]").forEach(b=>b.onclick=()=>{ E.R=leerReglas(); const [id,v]=b.dataset.cheq.split(":"); jj(id).eq=v; pintar(); });
   document.querySelectorAll("[data-chsig]").forEach(b=>b.onchange=()=>{ E.R=leerReglas(); jj(b.dataset.chsig).sigue=b.checked; pintar(); });
-  const ad=document.getElementById("chAddJ"); if(ad) ad.onclick=()=>{ E.R=leerReglas(); E.pick=true; E.nuevo=null; pintar(); };
+  document.querySelectorAll("[data-chaddj]").forEach(ad=>ad.onclick=()=>{ E.R=leerReglas(); E.pick=true; E.nuevo=null; pintar(); });
   const pn=document.getElementById("chPickNo"); if(pn) pn.onclick=()=>{ E.pick=false; pintar(); };
   const bu=document.getElementById("chbus"); if(bu) bu.oninput=()=>{ const q=bu.value.trim().toLowerCase(); document.querySelectorAll("[data-chadd]").forEach(x=>x.style.display=x.dataset.nom.includes(q)?"":"none"); };
   document.querySelectorAll("[data-chadd]").forEach(x=>x.onclick=()=>{ const id=x.dataset.chadd, c=(S.cat&&S.cat.equipos)||{};
