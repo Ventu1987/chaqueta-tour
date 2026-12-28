@@ -1155,6 +1155,25 @@ table.tarjeta{min-width:0}
 .dlg-bt{display:flex;gap:8px;margin-top:12px}
 .dlg-bt .btn{flex:1;margin:0;width:auto}
 .btn.peligro{background:var(--red);color:#fff}
+/* arreglos de la auditoría */
+.tw.dz,.pl-scroll.dz{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+.tw.dz.dz-fin,.pl-scroll.dz.dz-fin{-webkit-mask-image:none;mask-image:none}
+.rows li > .r{flex:none}
+.rows.corto > li:nth-child(n+6){display:none}
+.vermas{display:block;width:100%;margin:2px 0 0;padding:10px 0 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--gold);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.chart.sinred{min-height:0}
+.chart.sinred .load{padding:14px 12px;font-size:12.5px}
+.gp .stc:not(:empty)::before{content:"· ";color:var(--ink3);font-weight:400}
+.cj-ayuda{margin:2px 0 6px;font-size:12px;color:var(--ink3);line-height:1.35}
+.wtag{margin-left:4px;padding:0 5px;font-size:10px;white-space:nowrap;vertical-align:1px}
+.kpi-carga{border:1px solid var(--gold);background:none;color:var(--gold);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;white-space:nowrap;font-weight:700;cursor:pointer}
+.btn.edith{display:flex;flex-direction:column;align-items:center;gap:2px}
+.btn.edith small{font-weight:400;font-size:12px;color:var(--ink3)}
+h1.h1am{margin-bottom:2px}
+.h1sub{margin:0 0 10px;color:var(--ink3);font-size:13.5px}
+.td-t small{display:block;font-size:11px;font-weight:500;color:var(--ink3)}
+.mrow .nm small.lnm{display:block;white-space:normal;font-weight:500;color:var(--ink3);font-size:12.5px}
+.ic-cuch{width:1em;height:1em;vertical-align:-2px;color:#b5834f}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <style id="tarjeta-final">
@@ -1458,6 +1477,12 @@ const cardRank=(titulo,arr,fv=v=>v,nota="")=>
    ${nota?`<p class="small muted" style="margin:-2px 0 6px">${nota}</p>`:""}
    <ul class="rows scroll">${rankFilas(arr,fv)||`<li class="muted">Todavía nadie</li>`}</ul></div>`;
 
+/* cuchara de madera dibujada (el emoji en algunos teléfonos parece una llave) */
+const CUCH=`<svg class="ic-cuch" viewBox="0 0 24 24" aria-label="cuchara de madera"><ellipse cx="7.6" cy="7.6" rx="4.3" ry="5.8" transform="rotate(-45 7.6 7.6)" fill="currentColor"/><path d="M10.6 10.6 20.5 20.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+/* singular o plural según la cantidad */
+const cant=(n,sg,pl)=>`${n} ${n===1?sg:pl}`;
+const gep=x=>`${cant(x.g,"ganado","ganados")} · ${cant(x.e,"empatado","empatados")} · ${cant(x.l,"perdido","perdidos")}${x.ra?` · ${cant(x.ra,"rival ausente","rivales ausentes")}`:""}${x.au?` · ${cant(x.au,"ausencia","ausencias")}`:""}`;
+
 /* ═════════ VISTAS ═════════ */
 const V = {};
 
@@ -1555,9 +1580,9 @@ function bloqueRecords(){
     <div class="card pad"><h3>Más golpes en un hoyo</h3>${uno(hoyos,x=>x.g,-1,v=>v,x=>`Hoyo ${x.h+1} (par ${x.p}) · ${donde(x)}`)}</div>
   </div>
   <div class="grid g2" style="margin-top:12px">
-    ${cardRank("Cucharas de madera",cuenta(DB.res.filter(r=>presente(r)&&r.medal<0).map(r=>r.jid)),v=>`<span class="cuch">${v} 🥄</span>`,"Se la lleva el que juega y termina restando puntos.")}
+    ${cardRank("Cucharas de madera",cuenta(DB.res.filter(r=>presente(r)&&r.medal<0).map(r=>r.jid)),v=>`<span class="cuch">${v} ${CUCH}</span>`,"Se la lleva el que juega y termina restando puntos.")}
     <div class="card pad"><div class="chead"><h3>Abandonos y WO</h3><span class="cnt2">${abw.length}</span></div>
-      <ul class="rows scroll">${abw.map(r=>`<li>${pl(r.jid,ctx(DB.F.get(r.fid)))}<span class="r neg">${fmt(r.medal)}<small>${r.est==="WO"?"WO":"abandono"}</small></span></li>`).join("")}</ul></div>
+      <ul class="rows scroll">${abw.map(r=>`<li>${pl(r.jid,ctx(DB.F.get(r.fid)))}<span class="r neg">${fmt(r.medal)}<small>${r.est==="WO"?"WO":"abandonó"}</small></span></li>`).join("")}</ul></div>
   </div>`;
 }
 V.records = () => V.estadisticas("");
@@ -1583,9 +1608,9 @@ V.temporada = (arg) => {
     <p class="small muted" style="margin:8px 4px 0">Las celdas doradas son las que suman para el total. Un guion es una fecha que no jugó.</p>
     <div class="grid g2" style="margin-top:14px">
       <div class="card pad"><div class="chead"><h3>Ganadores de fecha</h3><span class="cnt2">${w.length}</span></div><ul class="rows">
-        ${w.map(x=>`<li>${pl(x.r.jid,`Fecha ${x.f.n} · ${esc(canNom(x.f.cid))}`)}<span class="r under">${sgn(x.r.neto-parF(x.f))}<small>${x.r.neto} neto</small></span></li>`).join("")}</ul></div>
+        ${w.map(x=>`<li>${pl(x.r.jid,`Fecha ${x.f.n} · ${esc(canNom(x.f.cid))}`)}<span class="r ${x.r.neto-parF(x.f)<0?"under":""}">${sgn(x.r.neto-parF(x.f))}<small>${x.r.neto} neto</small></span></li>`).join("")}</ul></div>
       <div class="card pad"><div class="chead"><h3>Cucharas de madera</h3><span class="cnt2">${cuch.reduce((a,x)=>a+x[1],0)}</span></div><ul class="rows">
-        ${rankFilas(cuch,v=>`<span class="cuch">${v} 🥄</span>`)||`<li class="muted">Nadie terminó restando este año.</li>`}</ul>
+        ${rankFilas(cuch,v=>`<span class="cuch">${v} ${CUCH}</span>`)||`<li class="muted">Nadie terminó restando este año.</li>`}</ul>
         ${t===2024?`<p class="note">En 2024 los últimos puestos no restaban: las únicas cucharas son por abandono o WO.</p>`:""}</div>
     </div>`;
   const COLS=[["jugador","Jugador",x=>nom(x.jid),1],["fechas","Fechas",x=>x.fechas,-1],["bir","Birdie+",x=>(x.c.ea+x.c.bi)/x.hoyos,-1],
@@ -1747,8 +1772,8 @@ V.jugador = (arg) => {
     ${tit.length||podT.length?`<div class="ttl">${tit.map(t=>`<span>Campeón ${t}</span>`).join("")}${podT.map(x=>`<span class="alt">${x.f.pos}° en ${x.t}</span>`).join("")}</div>`:""}</div></section>
   ${esYo?cardEnJuego(id):""}
   <div class="kpis kpi3" style="margin-top:12px">
-    <div class="kpi"><div class="big">${aag?fmtH(aag.hcp):"—"}</div><div class="lb">handicap AAG${puedeAag?` <button class="kpi-ed" data-aag="${id}" aria-label="Cambiar el handicap AAG">✎</button>`:""}</div>
-      <div class="kpi-sub">${aag?"al "+new Date(aag.fecha).toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",year:"2-digit"}):(puedeAag?"tocá ✎ para cargarlo":"sin cargar")}</div></div>
+    <div class="kpi"><div class="big">${aag?fmtH(aag.hcp):puedeAag?`<button class="kpi-carga" data-aag="${id}">+ Cargar</button>`:"—"}</div><div class="lb">handicap AAG${puedeAag&&aag?` <button class="kpi-ed" data-aag="${id}" aria-label="Cambiar el handicap AAG">✎</button>`:""}</div>
+      <div class="kpi-sub">${aag?"al "+new Date(aag.fecha).toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",year:"2-digit"}):(puedeAag?"":"sin cargar")}</div></div>
     <div class="kpi"><div class="big">${fmt(prom)}</div><div class="lb">gross promedio</div><div class="kpi-sub">${VV.length} tarjeta${VV.length===1?"":"s"} del Tour</div></div>
     <div class="kpi"><div class="big">${hcpCh!=null?fmtH(hcpCh):"—"}</div><div class="lb">hdc Chaqueta</div><div class="kpi-sub">${difs.length?`mejores ${difs.length} de ${ult20.length}`:"sin tarjetas"}</div></div>
   </div>
@@ -1763,7 +1788,7 @@ V.jugador = (arg) => {
     ${b9?mark("Mejores 9 hoyos",b9.s,`${b9.l} · ${ctxLink(b9.v.f)}`):""}
     ${(mb&&bir(mb))?mark("Más birdies en una vuelta",bir(mb),ctxLink(mb.f)):""}
   </div>
-  ${wins.length?`<h2>Victorias</h2><div class="card pad"><ul class="rows">${wins.map(x=>`<li><div><b>${esc(canNom(x.f.cid))}</b><div class="small muted">${x.f.t} · ${fTitulo(x.f)}</div></div><span class="r under">${sgn(x.r.neto-parF(x.f))}<small>${x.r.neto} neto · ${x.r.gross} gross</small></span></li>`).join("")}</ul></div>`:""}
+  ${wins.length?`<h2>Victorias</h2><div class="card pad"><ul class="rows">${wins.map(x=>`<li><div><b>${esc(canNom(x.f.cid))}</b><div class="small muted">${x.f.t} · ${fTitulo(x.f)}</div></div><span class="r ${x.r.neto-parF(x.f)<0?"under":""}">${sgn(x.r.neto-parF(x.f))}<small>${x.r.neto} neto · ${x.r.gross} gross</small></span></li>`).join("")}</ul></div>`:""}
   ${eag.length?`<h2>Águilas</h2><div class="card pad"><ul class="rows">${eag.map(x=>`<li><div class="small">${x.v.f.t} – Fecha ${x.v.f.n} – ${esc(canNom(x.v.f.cid))} – hoyo ${x.h+1} (par ${x.v.c.par[x.h]}) <b>→ ${x.g} golpes</b></div></li>`).join("")}</ul></div>`:""}
   ${(baL.length||ldL.length||bgL.length)?`<h2>Premios</h2><div class="grid g3">
     ${baL.length?`<div class="card pad"><div class="chead"><h3>Best Approach</h3><span class="cnt2">${baL.length}</span></div><ul class="rows">${baL.map(r=>`<li class="small">${ctxLink(F(r))}</li>`).join("")}</ul></div>`:""}
@@ -1811,7 +1836,7 @@ V.jugador = (arg) => {
       <p class="small muted" style="margin:8px 4px 0">El acumulado suma un punto por fecha ganada al neto. La columna Match es cómo habría terminado ese día jugando hoyo por hoyo, con la diferencia de handicap.</p>`
       :`<p class="muted" style="margin:0">Nunca coincidieron en una fecha.</p>`}
   </div>
-  ${cuch.length?`<h2>Cucharas de madera <span class="cuch">${cuch.length} 🥄</span></h2><div class="card pad"><ul class="rows">${cuch.map(r=>`<li><div class="small">${ctxLink(F(r))}${r.est!=="JUGO"?` <span class="chip r">${r.est==="WO"?"WO":"abandonó"}</span>`:""}</div><span class="r neg">${fmt(r.medal)}</span></li>`).join("")}</ul></div>`:""}
+  ${cuch.length?`<h2>Cucharas de madera <span class="cuch">${cuch.length} ${CUCH}</span></h2><div class="card pad"><ul class="rows">${cuch.map(r=>`<li><div class="small">${ctxLink(F(r))}${r.est!=="JUGO"?` <span class="chip r">${r.est==="WO"?"WO":"abandonó"}</span>`:""}</div><span class="r neg">${fmt(r.medal)}</span></li>`).join("")}</ul></div>`:""}
   ${abw.length?`<p class="small muted" style="margin:10px 4px 0">${abw.map(r=>`${r.est==="WO"?"WO":"Abandonó"} en ${ctx(F(r))}`).join(". ")}.</p>`:""}
   ${resumenPreRyder(id)}
   ${esYo?resumenRyder(id)+resumenAm(id):""}`;
@@ -1995,8 +2020,8 @@ V.ryder = () => {
   const fB=fs.map(f=>M.filter(m=>m.fid===f.fid).reduce((a,m)=>a+m.pa,0)), fR=fs.map(f=>M.filter(m=>m.fid===f.fid).reduce((a,m)=>a+m.pb,0));
   const gB=fB.filter((v,i)=>v>fR[i]).length, gR=fR.filter((v,i)=>v>fB[i]).length;
   const jugados=M.filter(m=>m.def==="PARTIDO"||m.def==="ABANDONO");
-  const P={}; M.forEach(m=>[[m.a,m.pa],[m.b,m.pb]].forEach(([j,p])=>{ const x=P[j]=P[j]||{p:0,g:0,e:0,l:0};
-    x.p+=p; if(m.def==="PARTIDO"||m.def==="ABANDONO"){ if(p===3)x.g++; else x.l++; } else if(m.def==="EMPATE") x.e++; }));
+  const P={}; M.forEach(m=>[[m.a,m.pa],[m.b,m.pb]].forEach(([j,p])=>{ const x=P[j]=P[j]||{p:0,g:0,e:0,l:0,ra:0,au:0};
+    x.p+=p; if(m.def==="PARTIDO"||m.def==="ABANDONO"){ if(p===3)x.g++; else x.l++; } else if(m.def==="EMPATE") x.e++; else if(p>0) x.ra++; else x.au++; }));
   const eqOf=j=>(((DB.eq.find(e=>e.t===t&&e.jid===j)||{}).eq)||"").startsWith("BAGS")?"B":"R";
   const lst=e=>Object.entries(P).filter(([j])=>eqOf(+j)===e).sort((a,b)=>b[1].p-a[1].p);
   const mvp=Object.entries(P).sort((a,b)=>b[1].p-a[1].p)[0];
@@ -2010,7 +2035,7 @@ V.ryder = () => {
   const rivL=Object.entries(riv).map(([k,v])=>({a:+k.split("|")[0],b:+k.split("|")[1],n:v.length,pa:v.reduce((s,m)=>s+m.pa,0),pb:v.reduce((s,m)=>s+m.pb,0)}))
     .sort((a,b)=>b.n-a.n||Math.abs(b.pa-b.pb)-Math.abs(a.pa-a.pb)).slice(0,6);
   const tabEq=(e,tt)=>`<div class="card pad"><h3 class="${e==="B"?"bags":"resto"}"><img class="crest" src="${LOGO[e==="B"?"bag":"resto"]}" alt="">${tt}</h3>
-    <ul class="rows">${lst(e).map(([j,x],i)=>`<li><span class="rk">${i+1}</span>${pl(+j,`${x.g} ganados · ${x.e} empatados · ${x.l} perdidos`)}<span class="r">${x.p}<small>puntos</small></span></li>`).join("")}</ul></div>`;
+    <ul class="rows">${lst(e).map(([j,x],i)=>`<li><span class="rk">${i+1}</span>${pl(+j,gep(x))}<span class="r">${x.p}<small>puntos</small></span></li>`).join("")}</ul></div>`;
   return `
   <h1>Pre Ryder Cup ${t}</h1>
   <p class="lead">Durante las ${DB.fechas.filter(f=>f.t===t).length} fechas del Tour, los dos equipos compitieron en paralelo: en cada fecha se ordenan por handicap y se enfrentan uno contra uno por posición. Ganar vale 3 puntos; si el rival falta, 1.
@@ -2085,7 +2110,7 @@ V.canchas = (arg) => {
     </div>
     <div class="grid g2" style="margin-top:12px">
       <div class="card pad"><h3>Mejores vueltas acá</h3><ul class="rows">${best.map((v,i)=>`<li><span class="rk">${i+1}</span>${pl(v.r.jid,ctx(v.f))}<span class="r">${v.gross}</span></li>`).join("")}</ul></div>
-      <div class="card pad"><h3>Mejores netos acá</h3><ul class="rows">${bestN.map((v,i)=>`<li><span class="rk">${i+1}</span>${pl(v.r.jid,ctx(v.f))}<span class="r under">${v.r.neto}</span></li>`).join("")}</ul></div>
+      <div class="card pad"><h3>Mejores netos acá</h3><ul class="rows">${bestN.map((v,i)=>`<li><span class="rk">${i+1}</span>${pl(v.r.jid,ctx(v.f))}<span class="r ${v.r.neto-parF(v.f)<0?"under":""}">${v.r.neto}</span></li>`).join("")}</ul></div>
     </div>
     <h2>Hoyo por hoyo</h2>
     <p class="lead">Promedio del grupo en cada hoyo, sobre ${RV.length} vueltas. La barra muestra cuánto se juega por encima del par.</p>
@@ -2192,10 +2217,13 @@ function hoyoMatch(m){ const t={}; m.tarjeta.forEach(x=>t[String(x.jugador_id)]=
   return hoyoSiguiente((m.una_bola?[m.bags[0],m.resto[0]]:m.bags.concat(m.resto)).map(String),(j,i)=>(t[j]||[])[i],m.match_id); }
 /* tarjetas hoyo a hoyo en un desplegable; se acuerda si lo dejaste abierto */
 const tarjAbierta=()=>{ try{ return localStorage.getItem("ct-tarj")==="1"; }catch(e){ return false; } };
-const tarjetaPlegable=(abierta,resumen,cuerpo)=>`<details class="tarjd" id="tarjD" ${abierta?"open":""}>
-  <summary><span class="td-t">Tarjetas</span><span class="td-r">${resumen}</span><i class="td-c" aria-hidden="true">›</i></summary>
+const tarjetaPlegable=(abierta,resumen,cuerpo,nh)=>`<details class="tarjd" id="tarjD" ${abierta?"open":""}>
+  <summary><span class="td-t">Tarjetas${nh?`<small>${nh} hoyo${nh===1?"":"s"}</small>`:""}</span><span class="td-r">${resumen}</span><i class="td-c" aria-hidden="true">›</i></summary>
   <div class="td-b">${cuerpo}</div></details>`;
-const totTarj=g=>{ const v=(g||[]).filter(x=>x!=null); return v.length?`<b>${v.reduce((a,b)=>a+b,0)}</b><small>${v.length<18?v.length+"h":""}</small>`:"<b>–</b>"; };
+/* total de cada tarjeta; la cantidad de hoyos va una sola vez en el título, y al lado del total solo si ese jugador va distinto */
+const nHoyosT=g=>(g||[]).filter(x=>x!=null).length;
+const maxHoyosT=gs=>Math.max(0,...gs.map(nHoyosT));
+const totTarj=(g,n)=>{ const v=(g||[]).filter(x=>x!=null); return v.length?`<b>${v.reduce((a,b)=>a+b,0)}</b>${n!=null&&v.length!==n?`<small>(${v.length})</small>`:""}`:"<b>–</b>"; };
 
 /* ═══ CARGA DE UN HOYO (Ryder y amistosos) ═══
    Cada jugador se confirma tocando el número o los − / +. "Guardar hoyo" manda solo los confirmados. */
@@ -2206,14 +2234,15 @@ function bloqueCarga(o){
   const filas=o.jug.map(j=>{ const k=kB(o.mid,j,h), g=o.guardado(j,h-1), p=pd[j+"|"+h], tocado=S.bor[k]!=null;
     const v=tocado?S.bor[k]:(p!=null?p:(g!=null?g:parH));
     const est=tocado?`<span class="stc edit">sin guardar</span>`:(p!=null?`<span class="stc pen">⏳ en el teléfono</span>`
-      :(g!=null?`<span class="stc ok">✓ guardado</span>`:`<span class="stc falta">sin confirmar: tocá el número</span>`));
+      :(g!=null?`<span class="stc ok">✓ guardado</span>`:`<span class="stc falta"></span>`));
     const rec=o.recibe(j), ge=o.golpeEn?o.golpeEn(j,h-1):0;
-    return `<div class="cargaj"><div class="cj">${o.avatarDe(j)}<div class="nm ${o.color?"c-"+o.color(j):""}">${esc(o.nombre(j))}${o.tag?o.tag(j):""}<span class="gp">${rec} golpe${rec===1?"":"s"}${ge?`<span class="gchip">${ge>=2?"●● 2 golpes acá":"● golpe acá"}</span>`:""} · ${est}</span></div></div>
+    return `<div class="cargaj"><div class="cj">${o.avatarDe(j)}<div class="nm ${o.color?"c-"+o.color(j):""}">${esc(o.nombre(j))}${o.tag?o.tag(j):""}<span class="gp">${rec} golpe${rec===1?"":"s"}${ge?`<span class="gchip">${ge>=2?"●● 2 golpes acá":"● golpe acá"}</span>`:""}${est}</span></div></div>
       <div class="step"><button data-k="${esc(k)}" data-d="-1" aria-label="menos">−</button><b data-v="${esc(k)}" class="${(!tocado&&p==null&&g==null)?"gris":""}">${v}</b><button data-k="${esc(k)}" data-d="1" aria-label="más">+</button></div></div>`; }).join("");
   const prem=(o.premiosEn?o.premiosEn(h):[]).map(t=>{ const l=(premiosDe(o.premios&&o.premios())[t]||{}).j;
     return `<div class="premio">${ICO.bandera}<div><b>En este hoyo se juega el ${TIPO_PREMIO[t]}</b><span>${l?"Va ganando "+esc(o.nombre(l)):"Todavía nadie lo marcó"}</span></div></div>`; }).join("");
+  const faltan=o.jug.some(j=>S.bor[kB(o.mid,j,h)]==null&&pd[j+"|"+h]==null&&o.guardado(j,h-1)==null);
   return `<div class="card carga"><div class="ch"><h3>Cargar golpes</h3><span class="ch-h">Hoyo <b>${h}</b> · par ${parH}</span></div>
-    <div class="hoyosel">${sel}</div>${prem}${o.extra?o.extra(h):""}${filas}
+    <div class="hoyosel">${sel}</div>${prem}${o.extra?o.extra(h):""}${faltan?`<p class="cj-ayuda">Los números en gris son el par: tocalos (o usá − / +) para confirmar cada golpe.</p>`:""}${filas}
     <button class="btn guardarhoyo" id="guardarHoyo">Guardar hoyo ${h}${h<18?" y pasar al "+(h+1):""}</button>
     <div class="err">${esc(S.err)}</div></div>`;
 }
@@ -2875,7 +2904,7 @@ function vistaEditarEvento(){
     <div class="small muted">Se aplica a todos los cruces, también a los que ya empezaron. Para cambiar el handicap de un jugador, tocá su <b>hcp</b> en el cruce.</div>
     <div class="row2" style="margin-top:10px"><div><label class="f">Long drive</label>${selHoyo("eld",A.evento.ld_hoyo||"","data-epr=\"ld_hoyo\"")}</div><div><label class="f">Best approach</label>${selHoyo("eba",A.evento.ba_hoyo||"","data-epr=\"ba_hoyo\"")}</div></div></div>`}
   ${A.sesiones.map((s,i)=>`<div class="card ses">
-    <div class="shead"><div><b>${esc(s.nombre)}</b>${(FORMATOS[s.formato]||"").toLowerCase().startsWith(String(s.nombre).toLowerCase().trim())?"":`<span class="pill">${FORMATOS[s.formato]}</span>`}</div><span class="muted small">${s.matches.length} cruce${s.matches.length===1?"":"s"}</span></div>
+    <div class="shead"><div><b>${esc(s.nombre)}</b>${String(s.nombre).toLowerCase().includes((FORMATOS[s.formato]||"").replace(/ \(.*\)$/,"").toLowerCase())?"":`<span class="pill">${FORMATOS[s.formato]}</span>`}</div><span class="muted small">${s.matches.length} cruce${s.matches.length===1?"":"s"}</span></div>
     ${s.matches.length?s.matches.map((m,k)=>`<div class="cruce">
         <span class="nro">${k+1}</span>
         ${(()=>{ const gc=golpesCruce(m.bags,m.resto,s.formato);
@@ -2956,7 +2985,7 @@ function vistaJugar(){
   const card=(id,ic,t,d,tag)=>`<button class="jcard" id="${id}" ${tag?"disabled":""}><span class="ic">${ic}</span><div><b>${t}${tag?`<span class="tag">${tag}</span>`:""}</b><span>${d}</span></div><i>›</i></button>`;
   return `<h1>Jugar</h1><p class="lead">Armá la partida y seguila en <b>Vivo</b>, donde se cargan los golpes.</p>
   <div class="jugar-grid">
-    ${card("jAm",ICO.golfista,"Amistoso","Match, 4-2-0, fourball o stableford, con invitados y el handicap que elijan.")}
+    ${card("jAm",ICO.golfista,"Amistoso","Match, fourball, 4-2-0, stableford, medal o Wolf, con invitados y el handicap que elijan.")}
     ${card("jTo",`<span class="emo" aria-hidden="true">👥</span>`,"Torneo amistoso","Varias líneas a la vez: laguneada, medal, stableford o matches, con tabla en vivo.")}
     ${admin?card("jRy",ICO.copa,"Ryder Cup","Bags Boys contra Resto del Mundo: sesiones, cruces, salidas y handicaps."):""}
     ${admin?card("jFe",ICO.bandera,"Fecha del Chaqueta","Medal por neto con los puntos del Tour, cargada en vivo.","Próximamente"):""}
@@ -3033,7 +3062,7 @@ function vistaNuevoTorneo(){
   const c=tnCupo(TN.modalidad), slots=c||4, total=TN.lineas.reduce((a,l)=>a+l.length,0), falta=tnValido();
   const chips=(attr,ops,v)=>`<div class="pcts">${ops.map(([k,t])=>`<button ${attr}="${k}" class="${String(v)===String(k)?"on":""}">${t}</button>`).join("")}</div>`;
   const linea=(l,i)=>`<div class="card tlin"><div class="tlin-h"><b>Línea ${i+1}</b><span>${l.length}${c?" de "+c:""} jugador${l.length===1?"":"es"}</span>${TN.lineas.length>1?`<button class="x" data-tnquita="${i}" aria-label="Quitar la línea ${i+1}">×</button>`:""}</div>
-    <div class="slots">${[...Array(slots)].map((_,k)=>{ const j=l[k];
+    <div class="slots">${[...Array(c?slots:l.length+1)].map((_,k)=>{ const j=l[k];
       const lado=TN.modalidad==="FOURBALL"?(k<2?"b":"o"):TN.modalidad==="MATCH"?(["b","o"][k]):"";
       return j?`<div class="slot lleno ${lado?"s-"+lado:""}">${avAm(j,"sm")}<span class="sn">${esc(nomAm(j))}<small>hcp ${fmtH(tnHcp(j))}</small></span><button class="sx" data-tnsaca="${i}:${k}" aria-label="Sacar">×</button></div>`
         :(k===l.length?`<button class="slot vac" data-tnpone="${i}"><i>+</i><span>Agregar jugador</span></button>`:`<div class="slot vac apag"><i>+</i></div>`); }).join("")}</div>
@@ -3183,12 +3212,12 @@ function ligarTorneo(){
 function filaAm(p){
   const J=p.jugadores.map(j=>j.id), fin=p.estado==="CERRADA"?"fin":"";
   const lid = !p.lider ? "" : (p.modalidad==="FOURBALL" ? (p.lider==="A"?"b":"o") : colAm(p,p.lider));
-  const sub=`${MODAL[p.modalidad]} · ${esc(p.cancha.nombre||"")}${p.jugados&&p.estado!=="CERRADA"?` · hoyo ${p.jugados}`:""}${p.estado==="CERRADA"?" · terminada":""}`;
+  const sub=`${MODAL[p.modalidad]}${p.modalidad==="FOURBALL"?" · en puntos":""} · ${esc(p.cancha.nombre||"")}${p.jugados&&p.estado!=="CERRADA"?` · hoyo ${p.jugados}`:""}${p.estado==="CERRADA"?" · terminada":""}`;
   if(p.modalidad==="LAGUNEADA") return `<div class="mrow am am3" data-p="${p.partida_id}">
-    <div class="lado"><div class="pj">${grupoAv(J,avAm,"sm")}<div class="nm nm3"><b>Línea ${p.linea||1}</b> <span class="vs">·</span> ${J.map(j=>`<span>${esc(apellido(nomAm(j)))}</span>`).join(' <span class="vs">·</span> ')}</div></div></div>
+    <div class="lado"><div class="pj">${grupoAv(J,avAm,"sm")}<div class="nm nm3"><b>Línea ${p.linea||1}</b><small class="lnm">${J.map(j=>esc(apellido(nomAm(j)))).join(", ")}</small></div></div></div>
     <span class="est ${fin}">${esc(p.resumen||"—")}</span><div class="sub">${p.jugados?`${p.jugados} hoyo${p.jugados===1?"":"s"}`:"por salir"}</div></div>`;
   if(p.modalidad==="P420"||p.modalidad==="WOLF"||INDIV(p.modalidad)) return `<div class="mrow am am3" data-p="${p.partida_id}">
-    <div class="lado"><div class="pj">${grupoAv(J,avAm,"sm")}<div class="nm nm3">${J.map(j=>`<span class="c-${colAm(p,j)}">${esc(nomAm(j))}</span>`).join(' <span class="vs">·</span> ')}</div></div></div>
+    <div class="lado"><div class="pj">${grupoAv(J,avAm,"sm")}<div class="nm nm3">${J.map((j,i)=>`<span class="c-${colAm(p,j)}">${esc(J.length>2?apellido(nomAm(j)):nomAm(j))}${i<J.length-1?",":""}</span>`).join(" ")}</div></div></div>
     <span class="est ${lid} ${fin}">${esc(p.resumen||"—")}</span><div class="sub">${sub}</div></div>`;
   const A=p.jugadores.filter(j=>colAm(p,j.id)==="b").map(j=>j.id), B=p.jugadores.filter(j=>colAm(p,j.id)==="o").map(j=>j.id);
   const ld=(l,c,r)=>`<div class="lado ${r?"r":""}">${ladoFila(l,{nombre:nomAm,av:avAm,cls:"c-"+c,r})}</div>`;
@@ -3235,7 +3264,7 @@ function vistaVivo(){
   ${e.sesiones.map(s=>{
     const ms=(porSes[s.sesion_id]||[]).sort((a,b)=>Number(a.nro)-Number(b.nro));
     if(!ms.length) return "";
-    const fN=FORMATOS[s.formato]||s.formato, rep=fN.toLowerCase().startsWith(String(s.nombre).toLowerCase().trim());
+    const fN=(FORMATOS[s.formato]||s.formato||"").replace(/ \(.*\)$/,""), rep=String(s.nombre).toLowerCase().includes(fN.toLowerCase());
     return `<div class="sec-h"><span class="f">${esc(s.nombre)}</span>${rep?"":`<span class="pill">${fN}</span>`}</div>
     <div class="card">${ms.map(m=>{ const st=estadoTxt(m);
       return `<div class="mrow ${m.jugados&&m.estado>0?"lidA f-b":m.jugados&&m.estado<0?"lidB f-r":""}" data-m="${m.match_id}">
@@ -3298,8 +3327,8 @@ function vistaMatch(){
       lider:m.jugados&&m.estado>0?"A":m.jugados&&m.estado<0?"B":"", res:st.t, est:m.cerrado?"final":(m.jugados?"hoyo "+m.jugados:"por salir")})}<div style="display:none">
   </div></div>
   ${selSalida}${falta}${aviso}${carga}
-  ${tarjetaPlegable(!puedo||cerradoEv||tarjAbierta(),jug.map(j=>`<span class="c-${m.bags.map(String).includes(String(j))?"b":"r"}">${esc(nombreLado(j))}${totTarj(tar[String(j)])}</span>`).join(""),
-    tramo(1,9)+tramo(10,18)+leyenda(pk.size>0,"gbk")+(m.una_bola?"":lineaStb(jug.map(j=>({nombre:nombreLado(j),golpes:tar[String(j)]||[],rep:(m.recibe_hoyo||{})[String(j)],cls:m.bags.map(String).includes(String(j))?"c-b":"c-r"})),par)))}
+  ${tarjetaPlegable(!puedo||cerradoEv||tarjAbierta(),jug.map(j=>`<span class="c-${m.bags.map(String).includes(String(j))?"b":"r"}">${esc(nombreLado(j))}${totTarj(tar[String(j)],maxHoyosT(jug.map(x=>tar[String(x)])))}</span>`).join(""),
+    tramo(1,9)+tramo(10,18)+leyenda(pk.size>0,"gbk")+(m.una_bola?"":lineaStb(jug.map(j=>({nombre:nombreLado(j),golpes:tar[String(j)]||[],rep:(m.recibe_hoyo||{})[String(j)],cls:m.bags.map(String).includes(String(j))?"c-b":"c-r"})),par)),maxHoyosT(jug.map(x=>tar[String(x)])))}
   ${hcpInfo}`;
 }
 
@@ -3472,7 +3501,7 @@ function plotly(){ if(window.Plotly) return Promise.resolve(); if(plotlyP) retur
   plotlyP=new Promise((ok,ko)=>{ const go=i=>{ if(i>=FUENTES.length) return ko(); const s=document.createElement("script"); s.src=FUENTES[i];
     s.onload=()=>window.Plotly?ok():go(i+1); s.onerror=()=>go(i+1); document.head.appendChild(s); }; go(0); }); return plotlyP; }
 function graficar(fn){ plotly().then(()=>{ document.querySelectorAll(".chart .load").forEach(e=>e.remove()); fn(); })
-  .catch(()=>document.querySelectorAll(".chart").forEach(c=>c.innerHTML=`<div class="load">El gráfico necesita conexión a internet.</div>`)); }
+  .catch(()=>{ plotlyP=null; document.querySelectorAll(".chart").forEach(c=>{ c.classList.add("sinred"); c.innerHTML=`<div class="load">El gráfico aparece cuando haya conexión.</div>`; }); }); }
 
 /* color de la barra del sistema según el tema */
 function temaMeta(){ const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content",document.documentElement.getAttribute("data-theme")==="light"?"#0A1F3D":"#050C18"); }
@@ -3534,12 +3563,12 @@ function vistaAmistosos(){
   const fila=p=>{
     const J=p.jugadores.map(j=>j.id), fin=p.estado==="CERRADA"?"fin":"";
     const lid = !p.lider ? "" : (p.modalidad==="FOURBALL" ? (p.lider==="A"?"b":"o") : colAm(p,p.lider));
-    const sub=`${MODAL[p.modalidad]} · ${esc(p.cancha.nombre||"")}${p.jugados&&p.estado!=="CERRADA"?` · hoyo ${p.jugados}`:""}${p.estado==="CERRADA"?" · terminada":""}`;
+    const sub=`${MODAL[p.modalidad]}${p.modalidad==="FOURBALL"?" · en puntos":""} · ${esc(p.cancha.nombre||"")}${p.jugados&&p.estado!=="CERRADA"?` · hoyo ${p.jugados}`:""}${p.estado==="CERRADA"?" · terminada":""}`;
     if(p.modalidad==="LAGUNEADA") return `<div class="mrow am am3" data-p="${p.partida_id}">
-    <div class="lado"><div class="pj">${grupoAv(J,avAm,"sm")}<div class="nm nm3"><b>Línea ${p.linea||1}</b> <span class="vs">·</span> ${J.map(j=>`<span>${esc(apellido(nomAm(j)))}</span>`).join(' <span class="vs">·</span> ')}</div></div></div>
+    <div class="lado"><div class="pj">${grupoAv(J,avAm,"sm")}<div class="nm nm3"><b>Línea ${p.linea||1}</b><small class="lnm">${J.map(j=>esc(apellido(nomAm(j)))).join(", ")}</small></div></div></div>
     <span class="est ${fin}">${esc(p.resumen||"—")}</span><div class="sub">${p.jugados?`${p.jugados} hoyo${p.jugados===1?"":"s"}`:"por salir"}</div></div>`;
   if(p.modalidad==="P420"||p.modalidad==="WOLF"||INDIV(p.modalidad)) return `<div class="mrow am am3" data-p="${p.partida_id}">
-      <div class="lado"><div class="pj">${grupoAv(J,avAm,"sm")}<div class="nm nm3">${J.map(j=>`<span class="c-${colAm(p,j)}">${esc(nomAm(j))}</span>`).join(' <span class="vs">·</span> ')}</div></div></div>
+      <div class="lado"><div class="pj">${grupoAv(J,avAm,"sm")}<div class="nm nm3">${J.map((j,i)=>`<span class="c-${colAm(p,j)}">${esc(J.length>2?apellido(nomAm(j)):nomAm(j))}${i<J.length-1?",":""}</span>`).join(" ")}</div></div></div>
       <span class="est ${lid} ${fin}">${esc(p.resumen||"—")}</span><div class="sub">${sub}</div></div>`;
     const A=p.jugadores.filter(j=>colAm(p,j.id)==="b").map(j=>j.id), B=p.jugadores.filter(j=>colAm(p,j.id)==="o").map(j=>j.id);
     const ld=(l,c,r)=>`<div class="lado ${r?"r":""}">${ladoFila(l,{nombre:nomAm,av:avAm,cls:"c-"+c,r})}</div>`;
@@ -3669,7 +3698,7 @@ function vistaAmistoso(){
         ${editorHcp({ids:p.jugadores.map(j=>j.id),base:AM.ed.base,pct:AM.ed.pct,modo:AM.ed.modo,idx:p.cancha.idx,nombre:nomAm,pref:"e"})}
         ${wolfP?`<h3 style="margin-top:16px">Reglas del Wolf</h3><p class="small muted" style="margin:0 0 4px">Al guardar se recalculan los puntos de todos los hoyos.</p>${editorWolf(AM.ed.wolf,"ew")}`:""}
         <div class="row2" style="margin-top:10px"><button class="btn sec" id="cancelH">Cancelar</button><button class="btn" id="guardarH">${wolfP?"Guardar cambios":"Guardar handicaps"}</button></div></div>`
-    : `<button class="btn sec" id="editH" style="margin:4px 0 10px">✎ ${wolfP?"Handicaps y reglas · ":""}Golpes: ${p.jugadores.map(j=>esc(nomAm(j.id))+" "+j.recibe).join(" · ")}${pctN(p.porcentaje)!==100?" ("+pctN(p.porcentaje)+" %)":""}</button>`);
+    : `<button class="btn sec edith" id="editH" style="margin:4px 0 10px">✎ Editar handicaps${wolfP?" y reglas":""}<small>Reciben${pctN(p.porcentaje)!==100?" ("+pctN(p.porcentaje)+" %)":""}: ${p.jugadores.map(j=>esc(apellido(nomAm(j.id)))+" "+j.recibe).join(" · ")}</small></button>`);
   const carga = !puedo?`<div class="aviso">Solo los que juegan esta partida pueden cargar golpes.</div>`
     : (p.estado==="CERRADA" ? "" : bloqueCarga({mid:p.partida_id, jug:p.jugadores.map(j=>j.id), hoyo:AM.hoyo, par,
         guardado:(id,i)=>(p.jugadores.find(x=>x.id===id)||{golpes:[]}).golpes[i], nombre:nomAm, avatarDe:id=>avAm(id),
@@ -3684,11 +3713,12 @@ function vistaAmistoso(){
     +(INDIV(p.modalidad)||wolfP||p.modalidad==="LAGUNEADA"?"":lineaStb(J.map(j=>({nombre:nomAm(j.id),golpes:j.golpes,rep:j.rep,cls:"c-"+cl(j)})),par));
   return `<button class="btn volver-vivo" id="volverAm">${AM.volver==="#/partidas"?"‹ Amistosos":p.torneo_id?"‹ Torneo":"‹ Vivo"}</button>
   <h1 class="h1am">${p.torneo_id?`Línea ${p.linea} · ${esc(MODAL[p.modalidad].replace(/ \(.*\)$/,""))}`:MODAL[p.modalidad]}</h1>
+  <p class="h1sub">${p.modalidad==="FOURBALL"?"Marcador en puntos · ":""}${esc(p.cancha.nombre||"")}${p.cancha.recorrido?" · "+esc(p.cancha.recorrido):""}${p.torneo_id?"":" · "+p.jugadores.map(j=>esc(apellido(nomAm(j.id)))).join(", ")}</p>
   <div class="mhead">${marcador}</div>
   ${p.falta_hoyo?`<div class="aviso rojo">Falta cargar el hoyo ${p.falta_hoyo}: el match se cuenta hasta ahí.</div>`:""}
   ${carga}
   ${p.estado==="CERRADA"?`<div class="aviso">Partida terminada y guardada: ${esc(p.resumen)}</div>`:""}
-  ${tarjetaPlegable(!enCarga||tarjAbierta(),J.map(j=>`<span class="c-${cl(j)}">${esc(nomAm(j.id))}${totTarj(j.golpes)}</span>`).join(""),tarjetas)}
+  ${tarjetaPlegable(!enCarga||tarjAbierta(),J.map(j=>`<span class="c-${cl(j)}">${esc(nomAm(j.id))}${totTarj(j.golpes,maxHoyosT(J.map(x=>x.golpes)))}</span>`).join(""),tarjetas,maxHoyosT(J.map(x=>x.golpes)))}
   <p class="small muted am-info">${esc(p.cancha.nombre||"")}${p.cancha.recorrido?" "+esc(p.cancha.recorrido):""} · golpes ${p.hcp_modo==="DIFERENCIA"?"por diferencia":"completos"}${pctN(p.porcentaje)!==100?" al "+pctN(p.porcentaje)+"\u00a0%":""}${p.modalidad==="FOURBALL"?` · mejor bola ${p.p_bola}${p.p_suma?` y suma ${p.p_suma}`:""}${p.desempate?" · desempata la 2da pelota":""}`:""}${wolfP?" · puntos (gana / pierde) "+reglasWolf(p.wolf):""}</p>
   ${lineaPremios(p,nomAm)}
   ${editAm}
@@ -3866,16 +3896,17 @@ function resumenPreRyder(id){
   const mios=DB.ry.filter(m=>m.a===+id||m.b===+id);
   if(!mios.length) return "";
   const porT={};
-  mios.forEach(m=>{ const p=porT[m.t]=porT[m.t]||{pts:0,g:0,e:0,l:0,n:0};
+  mios.forEach(m=>{ const p=porT[m.t]=porT[m.t]||{pts:0,g:0,e:0,l:0,ra:0,au:0,n:0};
     const mio=m.a===+id?m.pa:m.pb;
     p.pts+=mio; p.n++;
-    if(m.def==="EMPATE") p.e++; else if(m.def==="PARTIDO"||m.def==="ABANDONO"){ mio===3?p.g++:p.l++; } });
+    if(m.def==="EMPATE") p.e++; else if(m.def==="PARTIDO"||m.def==="ABANDONO"){ mio===3?p.g++:p.l++; } else if(mio>0) p.ra++; else p.au++; });
   const eq=equipo(+id);
   return `<h2>Pre Ryder Cup</h2>
   <p class="lead">Los puntos que aportaste a ${eq?EQNOM[eq]:"tu equipo"} durante las fechas del Tour.</p>
-  <div class="lb"><div class="tw"><table><thead><tr><th class="l">Año</th><th>Partidos</th><th>Ganados</th><th>Empatados</th><th>Perdidos</th><th>Puntos</th></tr></thead>
+  <div class="lb"><div class="tw"><table><thead><tr><th class="l">Año</th><th>Cruces</th><th>G</th><th>E</th><th>P</th><th>Faltó rival</th><th>Faltó</th><th>Puntos</th></tr></thead>
     <tbody>${Object.entries(porT).sort((a,b)=>b[0]-a[0]).map(([t,p])=>`<tr><td class="l"><a class="lk b" href="#/ryderhist">${t}</a></td>
-      <td>${p.n}</td><td class="c-bi">${p.g}</td><td>${p.e}</td><td class="c-10">${p.l}</td><td class="pts">${fmt(p.pts)}</td></tr>`).join("")}</tbody></table></div></div>`;
+      <td>${p.n}</td><td class="c-bi">${p.g}</td><td>${p.e}</td><td class="c-10">${p.l}</td><td>${p.ra}</td><td>${p.au}</td><td class="pts">${fmt(p.pts)}</td></tr>`).join("")}</tbody></table></div></div>
+  <p class="small muted" style="margin:6px 4px 0">G, E y P son los cruces jugados: ganar suma 3. Si faltó el rival sumás 1; si faltaste vos, 0.</p>`;
 }
 /* los eventos de Ryder oficial jugados, para el perfil */
 function resumenRyder(id){
@@ -3890,7 +3921,7 @@ function resumenRyder(id){
     <div class="kpi"><div class="big">${fmt(t.pts)}</div><div class="lb">puntos aportados</div></div></div>
   <div class="card pad" style="margin-top:10px"><ul class="rows">
     ${mios.map(e=>`<li><div class="small"><b>${esc(e.nombre)}</b> · ${esc(e.cancha||"")}
-      <div class="muted">${e.ganados} ganados · ${e.empatados} empatados · ${e.perdidos} perdidos${e.equipo?` · ${e.equipo==="bags"?"Bags Boys":"Resto del Mundo"}`:""}</div></div>
+      <div class="muted">${gep({g:e.ganados,e:e.empatados,l:e.perdidos})}${e.equipo?` · ${e.equipo==="bags"?"Bags Boys":"Resto del Mundo"}`:""}</div></div>
       <span class="r">${fmt(e.puntos)}<small>puntos</small></span></li>`).join("")}</ul></div>`;
 }
 
@@ -3945,6 +3976,16 @@ function pintar_(){
   ligarShell(tab,r,a);
 }
 const render = pintar;
+/* tablas que se deslizan: se esfuma el borde derecho mientras haya más columnas; listas largas: 5 filas y "Ver todos" */
+function pulirVista(){
+  document.querySelectorAll(".tw,.pl-scroll").forEach(t=>{ if(t.dataset.dz) return; t.dataset.dz=1;
+    const f=()=>{ const m=t.scrollWidth>t.clientWidth+4; t.classList.toggle("dz",m); t.classList.toggle("dz-fin",!m||t.scrollLeft+t.clientWidth>=t.scrollWidth-4); };
+    f(); t.addEventListener("scroll",f,{passive:true}); });
+  document.querySelectorAll("ul.rows.scroll").forEach(u=>{ const n=u.children.length; u.classList.remove("scroll"); if(n<=6) return;
+    u.classList.add("corto"); const b=document.createElement("button"); b.className="vermas"; b.textContent=`Ver los ${n}`;
+    b.onclick=()=>{ const c=u.classList.toggle("corto"); b.textContent=c?`Ver los ${n}`:"Ver menos"; }; u.after(b); });
+}
+addEventListener("resize",()=>document.querySelectorAll("[data-dz]").forEach(t=>t.dispatchEvent(new Event("scroll"))));
 function ligarShell(tab,r,a){
   document.getElementById("menu").onclick=()=>document.getElementById("drawer").classList.add("on");
   document.getElementById("drawer").onclick=e=>{ if(e.target.id==="drawer") e.currentTarget.classList.remove("on"); };
@@ -3957,6 +3998,7 @@ function ligarShell(tab,r,a){
   if(n2){ const on=n2.querySelector("a.on"); if(on) n2.scrollLeft=on.offsetLeft-(n2.clientWidth-on.offsetWidth)/2;
     const fin=()=>{ n2.classList.toggle("alfin",n2.scrollLeft+n2.clientWidth>=n2.scrollWidth-4); n2.classList.toggle("alini",n2.scrollLeft<=4); };
     fin(); n2.onscroll=fin; }
+  pulirVista();
   const rt=document.getElementById("reintentar");
   if(rt) rt.onclick=async()=>{ rt.textContent="Enviando…"; const x=await enviarPendientes(); S.err=x.enviados?"":(x.errores[0]||"Todavía sin señal"); await refrescar(true); if(AM.act) traerAmistoso(AM.act.partida_id); };
   document.querySelectorAll(".tabbar button").forEach(b=>b.onclick=()=>{ S.match=null; S.err=""; if(location.hash===b.dataset.go){ pintar(); scrollTo(0,0); } else location.hash=b.dataset.go; });
