@@ -1086,9 +1086,18 @@ h1.h1am{margin-bottom:10px}
 .wf-top b{font-size:17px}
 .wf-top small{color:var(--ink2);font-size:12.5px;margin-left:auto}
 .wf-tag{font-size:11.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--ink2)}
+.wf-sal{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--ink2)} .wf-sal b{color:var(--ink);font-weight:600;white-space:nowrap} .wf-sal b.w{color:var(--gold);font-weight:800}
+.wf-quien{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.wf-quien button{min-height:46px;padding:4px 2px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0}
+.wf-quien button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wf-quien button small{font-size:10px;font-weight:700;color:var(--ink2)}
+.wf-quien button.on{border:2px solid var(--gold);background:rgba(212,175,55,.16)}
+.wf-quien button.on small{color:var(--gold)}
+.wf-pista{margin-top:6px!important}
 .wf-ord{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:10px 0 2px}
 .wf-ord span{display:flex;min-width:0;overflow:hidden;white-space:nowrap;align-items:center;gap:4px;padding:4px 6px 4px 4px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600}
 .wf-ord span i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--line);font-size:11px;font-weight:800}
+.wf-ord span i{flex:none} .wf-ord span b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .wf-ord span.w{border-color:var(--gold)} .wf-ord span.w i{background:var(--gold);color:#1d1500}
 .wf-ops{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
 .wf-ops button{grid-column:span 2} .wf-ops button.solo{grid-column:span 3}
@@ -2306,13 +2315,20 @@ function pWolf(p){
     jugadores:(c.jugadores||[]).map(j=>Object.assign({},j,{g:[...Array(18)].map((_,i)=>pd[j.id+"|"+(i+1)]!=null?pd[j.id+"|"+(i+1)]:((j.g||[])[i]??null))}))}));
 }
 /* el Wolf del hoyo: orden de salida, elección del compañero y puntos */
-function wolfDelHoyo(p,h){ const x=p.wolfH[h-1]; return x.wolf||(x.cands&&x.cands.includes(AM.wolfSel[p.partida_id+"|"+h])?AM.wolfSel[p.partida_id+"|"+h]:null); }
+function wolfDelHoyo(p,h){ const x=p.wolfH[h-1], s=AM.wolfSel[p.partida_id+"|"+h];
+  if(x.tipo) return x.wolf;
+  return s&&p.jugadores.some(j=>j.id===s)?s:x.sug; }
 function wolfCarga(p,h){
   const x=p.wolfH[h-1], c=p.wolf, wolf=wolfDelHoyo(p,h), nm=j=>esc(nomAm(j)), cj=j=>"c-"+colAm(p,j);
-  if(!wolf) return `<div class="wolfc"><div class="wf-top"><span class="wf-tag">🐺 Hoyo ${h}</span><b>¿Quién es el Wolf?</b></div>
-    <p class="wf-ayuda">Hay empate en el último puesto de la tabla: elijan entre ellos quién va de Wolf (sale último).</p>
-    <div class="wf-ops">${x.cands.map(j=>`<button data-wfw="${esc(j)}"><span class="${cj(j)}">${nm(j)}</span></button>`).join("")}</div></div>`;
-  const orden=x.wolf?x.orden:x.orden.filter(j=>j!==wolf).concat([wolf]), otros=orden.slice(0,3);
+  const porTabla=c.ultimo&&h>=17;
+  const pista=!wolf?`Empate en el último puesto de la tabla (${x.cands.map(j=>esc(apellido(nomAm(j)))).join(", ")}): toquen quién va de Wolf`
+    :wolf===x.sug?`Le toca ${porTabla?"por ir último en la tabla":"por la rotación"} · tocá otro para cambiarlo`
+    :(x.sug?`Elegido a mano (por ${porTabla?"la tabla":"la rotación"} le tocaba a ${esc(apellido(nomAm(x.sug)))})`:"Elegido a mano");
+  const quien=`<div class="wf-top"><span class="wf-tag">🐺 Wolf del hoyo ${h}</span></div>
+    <div class="wf-quien">${p.jugadores.map(j=>`<button data-wfw="${esc(j.id)}" class="${j.id===wolf?"on":""}" aria-pressed="${j.id===wolf}"><span class="${cj(j.id)}">${esc(apellido(nomAm(j.id)))}</span>${j.id===wolf?"<small>🐺 Wolf</small>":j.id===x.sug?"<small>le toca</small>":""}</button>`).join("")}</div>
+    <p class="wf-ayuda wf-pista">${pista}</p>`;
+  if(!wolf) return `<div class="wolfc">${quien}</div>`;
+  const orden=x.orden.filter(j=>j!==wolf).concat([wolf]), otros=orden.slice(0,3);
   const on=(t,s)=>x.tipo===t&&(t!=="SOCIO"||x.socio===s)?"on":"";
   const k=x.tipo==="SOCIO"?"socio":x.tipo==="BLIND"?"blind":"lone", m=x.mult>1?` (×${x.mult} por empates)`:"";
   const lista=d=>Object.keys(d).map(j=>`<span class="${cj(j)}">+${fmtN(d[j])} ${nm(j)}</span>`).join(" · ");
@@ -2321,8 +2337,8 @@ function wolfCarga(p,h){
     : x.res==="=" ? `<div class="wf-res">Hoyo empatado: ${c.empate==="ARRASTRA"?"los puntos pasan al hoyo siguiente":"nadie suma"}</div>`
     : x.tipo ? `<div class="wf-res">En juego${m}: si gana, +${fmtN(c[k+"_gana"]*x.mult)} ${x.tipo==="SOCIO"?"al Wolf y a su compañero":"al Wolf"}; si pierde, +${fmtN(c[k+"_pierde"]*x.mult)} a cada rival</div>`
     : `<p class="wf-ayuda">Después de cada salida el Wolf toma a ese jugador o lo deja pasar (el que pasó ya no se puede elegir). Blind Wolf se declara antes de que salga nadie.${m?" Este hoyo vale"+m.replace(" por empates","")+".":""}</p>`;
-  return `<div class="wolfc"><div class="wf-top"><span class="wf-tag">🐺 Wolf</span><b class="${cj(wolf)}">${nm(wolf)}</b><small>${x.cands||(c.ultimo&&h>=17)?"último de la tabla":"sale último"}${x.cands?` · <button class="lk" data-wfx="1">cambiar</button>`:""}</small></div>
-    <div class="wf-ord" aria-label="Orden de salida">${orden.map((j,i)=>`<span class="${j===wolf?"w":""}"><i>${i+1}</i>${esc(apellido(nomAm(j)))}</span>`).join("")}</div>
+  return `<div class="wolfc">${quien}
+    <p class="wf-sal"><span>Salen:</span> ${orden.map((j,i)=>`<b class="${j===wolf?"w":""}">${i+1}. ${esc(apellido(nomAm(j)))}${j===wolf?" 🐺":""}</b>`).join(" · ")}</p>
     <div class="wf-ops">${otros.map(j=>`<button data-wft="SOCIO" data-wfs="${esc(j)}" class="${on("SOCIO",j)}"><small>con</small><span class="${cj(j)}">${nm(j)}</span></button>`).join("")}
       <button data-wft="LONE" class="solo ${on("LONE")}"><span>Lone Wolf</span><small>solo vs 3</small></button><button data-wft="BLIND" class="solo ${on("BLIND")}"><span>Blind Wolf</span><small>antes de salir</small></button></div>
     ${res}</div>`;
@@ -2331,9 +2347,9 @@ function ligarWolf(p){
   const h=AM.hoyo, key=p.partida_id+"|"+h, x=p.wolfH[h-1];
   const guardar=d=>{ wEncolar(Object.assign({pid:p.partida_id,hoyo:h},d)); S.err=""; pintar();
     enviarPendientes().then(r=>{ if(r.errores.length) S.err="No se pudo guardar: "+r.errores[0]; if(AM.act) traerAmistoso(AM.act.partida_id); }); };
-  document.querySelectorAll("[data-wfw]").forEach(b=>b.onclick=()=>{ AM.wolfSel[key]=b.dataset.wfw; pintar(); });
-  const cx=document.querySelector("[data-wfx]");
-  if(cx) cx.onclick=()=>{ delete AM.wolfSel[key]; if(x.tipo) guardar({tipo:"",wolf:"",socio:""}); else pintar(); };
+  /* cambiar el Wolf: si ya había elección para este hoyo se borra (era con otro Wolf) y se vuelve a elegir */
+  document.querySelectorAll("[data-wfw]").forEach(b=>b.onclick=()=>{ const id=b.dataset.wfw; if(id===wolfDelHoyo(p,h)) return;
+    AM.wolfSel[key]=id; if(x.tipo) guardar({tipo:"",wolf:"",socio:""}); else pintar(); });
   document.querySelectorAll("[data-wft]").forEach(b=>b.onclick=()=>{ const wolf=wolfDelHoyo(p,h); if(!wolf) return;
     const t=b.dataset.wft, s=b.dataset.wfs||"";
     if(x.tipo===t&&(t!=="SOCIO"||x.socio===s)) guardar({tipo:"",wolf:"",socio:""});   /* tocar la elegida la saca */
@@ -2521,15 +2537,15 @@ const wolfCfg=c=>Object.assign({},WOLF_DEF,c||{});
 function calcWolf(ids, neto, cfg, decs){
   const pts={}, H=[]; ids.forEach(j=>pts[j]=0); let arr=0, jugados=0;
   for(let h=0;h<18;h++){
-    const rot=[0,1,2,3].map(k=>ids[(k+h)%4]); let wolf=rot[3], orden=rot, cands=null;
+    const rot=[0,1,2,3].map(k=>ids[(k+h)%4]); let sug=rot[3], orden=rot, cands=null;
     const d=decs[h+1]||null;
     if(cfg.ultimo && h>=16){
       const mn=Math.min(...ids.map(j=>pts[j])), ult=ids.filter(j=>pts[j]===mn);
-      if(ult.length===1) wolf=ult[0]; else { cands=ult; wolf=d&&ult.includes(d.wolf)?d.wolf:(d?d.wolf:null); }
+      if(ult.length===1) sug=ult[0]; else { cands=ult; sug=null; }
     }
-    if(d) wolf=d.wolf;
+    const wolf=d?d.wolf:sug;                      /* el que eligieron en el hoyo manda sobre el sugerido */
     if(wolf) orden=rot.filter(j=>j!==wolf).concat([wolf]);
-    const x={h:h+1, wolf, orden, cands, tipo:d?d.tipo:null, socio:d&&d.tipo==="SOCIO"?d.socio:null, res:null, delta:{}, mult:1+arr};
+    const x={h:h+1, wolf, sug, orden, cands, tipo:d?d.tipo:null, socio:d&&d.tipo==="SOCIO"?d.socio:null, res:null, delta:{}, mult:1+arr};
     const n=ids.map(j=>neto(j,h));
     if(d && wolf && n.every(v=>v!=null)){
       const W=d.tipo==="SOCIO"?[wolf,d.socio]:[wolf], R=ids.filter(j=>!W.includes(j));
