@@ -1080,6 +1080,46 @@ h1.h1am{margin-bottom:10px}
 .td-b{padding:10px 8px 12px}
 .td-b .tw{margin-top:0}
 .am-info{margin:4px 2px 8px}
+/* ═══ WOLF ═══ */
+.wolfc{margin:10px 0 6px;padding:12px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.wf-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.wf-top b{font-size:17px}
+.wf-top small{color:var(--ink2);font-size:12.5px;margin-left:auto}
+.wf-tag{font-size:11.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--ink2)}
+.wf-ord{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:10px 0 2px}
+.wf-ord span{display:flex;min-width:0;overflow:hidden;white-space:nowrap;align-items:center;gap:4px;padding:4px 6px 4px 4px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600}
+.wf-ord span i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--line);font-size:11px;font-weight:800}
+.wf-ord span.w{border-color:var(--gold)} .wf-ord span.w i{background:var(--gold);color:#1d1500}
+.wf-ops{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
+.wf-ops button{grid-column:span 2} .wf-ops button.solo{grid-column:span 3}
+.wf-ops button{min-height:52px;padding:6px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:13px;line-height:1.15;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.wf-ops button small{font-size:10.5px;font-weight:600;color:var(--ink2)}
+.wf-ops button.on{border:2px solid var(--gold);background:rgba(212,175,55,.16)}
+.wf-ayuda{margin:10px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.4}
+.wf-res{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--card);font-size:13px;font-weight:600;line-height:1.4}
+.wf-res.gana{border-left:4px solid var(--verde)} .wf-res.pierde{border-left:4px solid var(--rojo)}
+.wtag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--gold);color:#1d1500;font-size:10.5px;font-weight:800;vertical-align:2px}
+.wtag.s{background:var(--line);color:var(--ink)}
+table.tarjeta tr.wolfr td{font-size:9.5px;font-weight:800}
+table.tarjeta tr.wolfr .wi{display:inline-grid;place-items:center;min-width:19px;height:17px;border-radius:4px;letter-spacing:-.3px}
+table.tarjeta tr.wolfr .wi.solo{box-shadow:inset 0 0 0 1.4px currentColor}
+.wolfcfg .wg{padding:10px 0;border-bottom:1px solid var(--line)}
+.wolfcfg .wg h4{margin:0 0 4px;font-size:14px}
+.wolfcfg .wg h4 small{font-weight:500;color:var(--ink2);font-size:12px;margin-left:4px}
+.wolfcfg .wr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}
+.wolfcfg .wr span{font-size:13.5px;font-weight:600;display:flex;flex-direction:column}
+.wolfcfg .wr span small{font-weight:500;color:var(--ink2);font-size:12px}
+.wolfcfg .wf-def{display:block;margin:10px 0 0;background:none;border:0;padding:0;color:var(--ink2);text-decoration:underline;font-size:12.5px;cursor:pointer}
+.ordw{display:grid;gap:6px;margin:6px 0 0}
+.ordw .ow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.ordw .ow>i{font-style:normal;font-weight:800;width:24px;text-align:center;color:var(--ink2)}
+.ordw .ow span{flex:1;font-weight:700;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ordw .ow em{font-style:normal;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--gold);color:#1d1500}
+.ordw .ow button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;cursor:pointer}
+.ordw .ow>b{width:34px;flex:none}
+.ordw .ow .av{width:30px;height:30px;flex:none;min-width:0}
+.ordw .ow button{flex:none}
+button.lk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
 /* tarjetas: siempre entran a lo ancho del teléfono, sin desplazar */
 table.tarjeta{min-width:0}
 .td-b{padding:8px 4px 10px}
@@ -2096,8 +2136,25 @@ function quitarPend(items){ const m=new Map(items.map(g=>[kP(g),g.t]));
 let _envio=null;
 function enviarPendientes(){ if(_envio) return _envio;
   _envio=(async()=>{ try{ return await enviar_(); } finally { _envio=null; } })(); return _envio; }
+const wPend=()=>{ try{ return JSON.parse(localStorage.getItem("ct-wpend")||"[]"); }catch(e){ return []; } };
+const wGuardar=l=>{ try{ localStorage.setItem("ct-wpend",JSON.stringify(l)); }catch(e){} };
+function wEncolar(d){ wGuardar(wPend().filter(x=>!(x.pid===d.pid&&x.hoyo===d.hoyo)).concat([Object.assign({t:Date.now()},d)])); }
+const wPendDe=pid=>{ const o={}; wPend().forEach(x=>{ if(x.pid===pid) o[x.hoyo]=x; }); return o; };
+async function enviarWolf(out){
+  for(const d of wPend()){
+    const r=await api("wolfHoyo",{partida_id:d.pid,hoyo:d.hoyo,wolf:d.wolf,tipo:d.tipo,socio:d.socio},"POST");
+    const sacar=()=>wGuardar(wPend().filter(x=>!(x.pid===d.pid&&x.hoyo===d.hoyo&&x.t===d.t)));
+    if(r&&r.ok){ sacar(); continue; }
+    if(r&&(r.cerrado||/no juega|No existe|Solo podés|inválid|no es Wolf/i.test(r.error||""))){ sacar(); out.errores.push(r.error); continue; }
+    if(r&&r.error&&!r.red) out.errores.push(r.error+" (queda guardado, se reintenta)");
+    return false;
+  }
+  return true;
+}
 async function enviar_(){
-  const l=pendientes(); const out={enviados:0,errores:[]};
+  const out={enviados:0,errores:[]};
+  if(wPend().length && !(await enviarWolf(out))) return out;
+  const l=pendientes();
   if(!l.length) return out;
   const porMatch={}; l.forEach(g=>(porMatch[g.match_id]=porMatch[g.match_id]||[]).push(g));
   for(const mid of Object.keys(porMatch)){
@@ -2142,12 +2199,12 @@ function bloqueCarga(o){
     const est=tocado?`<span class="stc edit">sin guardar</span>`:(p!=null?`<span class="stc pen">⏳ en el teléfono</span>`
       :(g!=null?`<span class="stc ok">✓ guardado</span>`:`<span class="stc falta">sin confirmar: tocá el número</span>`));
     const rec=o.recibe(j), ge=o.golpeEn?o.golpeEn(j,h-1):0;
-    return `<div class="cargaj"><div class="cj">${o.avatarDe(j)}<div class="nm ${o.color?"c-"+o.color(j):""}">${esc(o.nombre(j))}<span class="gp">${rec} golpe${rec===1?"":"s"}${ge?`<span class="gchip">${ge>=2?"●● 2 golpes acá":"● golpe acá"}</span>`:""} · ${est}</span></div></div>
+    return `<div class="cargaj"><div class="cj">${o.avatarDe(j)}<div class="nm ${o.color?"c-"+o.color(j):""}">${esc(o.nombre(j))}${o.tag?o.tag(j):""}<span class="gp">${rec} golpe${rec===1?"":"s"}${ge?`<span class="gchip">${ge>=2?"●● 2 golpes acá":"● golpe acá"}</span>`:""} · ${est}</span></div></div>
       <div class="step"><button data-k="${esc(k)}" data-d="-1" aria-label="menos">−</button><b data-v="${esc(k)}" class="${(!tocado&&p==null&&g==null)?"gris":""}">${v}</b><button data-k="${esc(k)}" data-d="1" aria-label="más">+</button></div></div>`; }).join("");
   const prem=(o.premiosEn?o.premiosEn(h):[]).map(t=>{ const l=(premiosDe(o.premios&&o.premios())[t]||{}).j;
     return `<div class="premio">${ICO.bandera}<div><b>En este hoyo se juega el ${TIPO_PREMIO[t]}</b><span>${l?"Va ganando "+esc(o.nombre(l)):"Todavía nadie lo marcó"}</span></div></div>`; }).join("");
   return `<div class="card carga"><div class="ch"><h3>Cargar golpes</h3><span class="ch-h">Hoyo <b>${h}</b> · par ${parH}</span></div>
-    <div class="hoyosel">${sel}</div>${prem}${filas}
+    <div class="hoyosel">${sel}</div>${prem}${o.extra?o.extra(h):""}${filas}
     <button class="btn guardarhoyo" id="guardarHoyo">Guardar hoyo ${h}${h<18?" y pasar al "+(h+1):""}</button>
     <div class="err">${esc(S.err)}</div></div>`;
 }
@@ -2166,6 +2223,7 @@ function ligarCarga(o){
   if(gh) gh.onclick=()=>{
     const t=Date.now(), items=[];
     /* cada jugador tiene que estar confirmado (tocando el número o − / +) o ya cargado: nunca se anota par solo */
+    if(o.validar){ const e=o.validar(o.hoyo); if(e){ S.err=e; pintar(); return; } }
     const pdA=pendDe(o.mid);
     const faltan=o.jug.filter(j=>S.bor[kB(o.mid,j,o.hoyo)]==null && o.guardado(j,o.hoyo-1)==null && pdA[j+"|"+o.hoyo]==null);
     if(faltan.length){ S.err="Falta confirmar a "+faltan.map(j=>o.nombre(j)).join(", ")+": tocá su número (o − / +) antes de guardar"; pintar(); return; }
@@ -2210,6 +2268,76 @@ function editorHcp(o){
         <div class="rec">recibe <b>${r}</b> golpe${r===1?"":"s"}${o.pct!==100?` · ${fmtH(b)} × ${o.pct}\u00a0% = ${fmtH(b*o.pct/100)}`:""}</div></div>
         <div class="step"><button data-hs="${o.pref}" data-j="${esc(j)}" data-d="-1" aria-label="bajar">−</button><b data-hv="${o.pref}" data-j="${esc(j)}" title="Tocá para escribirlo">${fmtH(b)}</b><button data-hs="${o.pref}" data-j="${esc(j)}" data-d="1" aria-label="subir">+</button></div></div>
         ${idxOk?tira(reparto(r,o.idx)):""}</div>`; }).join("")}`;
+}
+/* reglas del Wolf: puntos, empate, hoyos 17-18 y neto o gross */
+const fmtN=v=>String(Math.round((+v||0)*10)/10).replace(".",",");
+function editorWolf(c,pref){
+  const st=(k,t,s)=>`<div class="wr"><span>${t}<small>${s}</small></span><div class="step"><button data-wfp="${pref}" data-wk="${k}" data-d="-1" aria-label="menos">−</button><b>${fmtN(c[k])}</b><button data-wfp="${pref}" data-wk="${k}" data-d="1" aria-label="más">+</button></div></div>`;
+  const ch=(attr,ops,v)=>`<div class="pcts">${ops.map(([k,t])=>`<button ${attr}="${pref}" data-val="${k}" class="${String(v)===String(k)?"on":""}">${t}</button>`).join("")}</div>`;
+  return `<div class="wolfcfg">
+    <div class="wg"><h4>2 vs 2 <small>el Wolf elige compañero</small></h4>${st("socio_gana","Si gana el Wolf","al Wolf y a su compañero")}${st("socio_pierde","Si pierde el Wolf","a cada rival")}</div>
+    <div class="wg"><h4>Lone Wolf <small>1 vs 3, después de las salidas</small></h4>${st("lone_gana","Si gana","al Wolf")}${st("lone_pierde","Si pierde","a cada uno de los 3")}</div>
+    <div class="wg"><h4>Blind Wolf <small>1 vs 3, antes de que salga nadie</small></h4>${st("blind_gana","Si gana","al Wolf")}${st("blind_pierde","Si pierde","a cada uno de los 3")}</div>
+    <label class="f">Hoyo empatado</label>${ch("data-wfe",[["NADA","Nadie suma"],["ARRASTRA","Se acumula al siguiente"]],c.empate)}
+    <label class="f">Cómo se cuenta cada hoyo</label>${ch("data-wfn",[["1","Neto (con handicap)"],["0","Gross"]],c.neto?"1":"0")}
+    <label class="chk"><input type="checkbox" data-wfu="${pref}" ${c.ultimo?"checked":""}> Hoyos 17 y 18: el último de la tabla es el Wolf</label>
+    <p class="small muted" style="margin:8px 0 0">Mejor pelota de cada equipo. ${c.empate==="ARRASTRA"?"Si se empata, el hoyo siguiente vale doble (o triple si se empatan dos seguidos).":"Si se empata, nadie suma."}</p>
+    <button class="lk wf-def" data-wfr="${pref}">Volver a los valores predeterminados</button></div>`;
+}
+function ligarWolfCfg(pref,c){
+  document.querySelectorAll(`[data-wfp="${pref}"]`).forEach(b=>b.onclick=()=>{ const k=b.dataset.wk; c[k]=Math.max(0,Math.min(50,(+c[k]||0)+(+b.dataset.d))); pintar(); });
+  document.querySelectorAll(`[data-wfe="${pref}"]`).forEach(b=>b.onclick=()=>{ c.empate=b.dataset.val; pintar(); });
+  document.querySelectorAll(`[data-wfn="${pref}"]`).forEach(b=>b.onclick=()=>{ c.neto=b.dataset.val==="1"; pintar(); });
+  document.querySelectorAll(`[data-wfu="${pref}"]`).forEach(b=>b.onchange=()=>{ c.ultimo=b.checked; });
+  document.querySelectorAll(`[data-wfr="${pref}"]`).forEach(b=>b.onclick=()=>{ Object.assign(c,WOLF_DEF); pintar(); });
+}
+const reglasWolf=c=>`2 vs 2: ${fmtN(c.socio_gana)} / ${fmtN(c.socio_pierde)} · Lone: ${fmtN(c.lone_gana)} / ${fmtN(c.lone_pierde)} · Blind: ${fmtN(c.blind_gana)} / ${fmtN(c.blind_pierde)} · empate: ${c.empate==="ARRASTRA"?"se acumula":"nadie suma"}${c.ultimo?" · 17 y 18: Wolf el último":""} · ${c.neto?"neto":"gross"}`;
+const mezclar=l=>{ const a=l.slice(); for(let i=a.length-1;i>0;i--){ const k=Math.floor(Math.random()*(i+1)); [a[i],a[k]]=[a[k],a[i]]; } return a; };
+const iniAm=j=>{ const n=String(nomAm(j)).trim().split(/\s+/); return ((n[0]||"?")[0]+(n[1]?n[1][0]:"")).toUpperCase(); };
+
+/* la partida Wolf con lo que todavía está en el teléfono (elecciones y golpes), para ver los puntos al instante */
+function pWolf(p){
+  if(!p||p.modalidad!=="WOLF"||!p.crudo) return p;
+  const wp=wPendDe(p.partida_id), pd=pendDe(p.partida_id);
+  if(!Object.keys(wp).length&&!Object.keys(pd).length) return p;
+  const c=p.crudo, decs={}; (c.wolf_hoyos||[]).forEach(d=>decs[+d.h]=d);
+  Object.values(wp).forEach(d=>{ if(d.tipo) decs[d.hoyo]={h:d.hoyo,wolf:d.wolf,tipo:d.tipo,socio:d.socio||null}; else delete decs[d.hoyo]; });
+  return armarPartida(Object.assign({},c,{wolf_hoyos:Object.values(decs),
+    jugadores:(c.jugadores||[]).map(j=>Object.assign({},j,{g:[...Array(18)].map((_,i)=>pd[j.id+"|"+(i+1)]!=null?pd[j.id+"|"+(i+1)]:((j.g||[])[i]??null))}))}));
+}
+/* el Wolf del hoyo: orden de salida, elección del compañero y puntos */
+function wolfDelHoyo(p,h){ const x=p.wolfH[h-1]; return x.wolf||(x.cands&&x.cands.includes(AM.wolfSel[p.partida_id+"|"+h])?AM.wolfSel[p.partida_id+"|"+h]:null); }
+function wolfCarga(p,h){
+  const x=p.wolfH[h-1], c=p.wolf, wolf=wolfDelHoyo(p,h), nm=j=>esc(nomAm(j)), cj=j=>"c-"+colAm(p,j);
+  if(!wolf) return `<div class="wolfc"><div class="wf-top"><span class="wf-tag">🐺 Hoyo ${h}</span><b>¿Quién es el Wolf?</b></div>
+    <p class="wf-ayuda">Hay empate en el último puesto de la tabla: elijan entre ellos quién va de Wolf (sale último).</p>
+    <div class="wf-ops">${x.cands.map(j=>`<button data-wfw="${esc(j)}"><span class="${cj(j)}">${nm(j)}</span></button>`).join("")}</div></div>`;
+  const orden=x.wolf?x.orden:x.orden.filter(j=>j!==wolf).concat([wolf]), otros=orden.slice(0,3);
+  const on=(t,s)=>x.tipo===t&&(t!=="SOCIO"||x.socio===s)?"on":"";
+  const k=x.tipo==="SOCIO"?"socio":x.tipo==="BLIND"?"blind":"lone", m=x.mult>1?` (×${x.mult} por empates)`:"";
+  const lista=d=>Object.keys(d).map(j=>`<span class="${cj(j)}">+${fmtN(d[j])} ${nm(j)}</span>`).join(" · ");
+  const res = x.res==="W" ? `<div class="wf-res gana">Ganó el Wolf${m}: ${lista(x.delta)}</div>`
+    : x.res==="R" ? `<div class="wf-res pierde">Perdió el Wolf${m}: ${lista(x.delta)}</div>`
+    : x.res==="=" ? `<div class="wf-res">Hoyo empatado: ${c.empate==="ARRASTRA"?"los puntos pasan al hoyo siguiente":"nadie suma"}</div>`
+    : x.tipo ? `<div class="wf-res">En juego${m}: si gana, +${fmtN(c[k+"_gana"]*x.mult)} ${x.tipo==="SOCIO"?"al Wolf y a su compañero":"al Wolf"}; si pierde, +${fmtN(c[k+"_pierde"]*x.mult)} a cada rival</div>`
+    : `<p class="wf-ayuda">Después de cada salida el Wolf toma a ese jugador o lo deja pasar (el que pasó ya no se puede elegir). Blind Wolf se declara antes de que salga nadie.${m?" Este hoyo vale"+m.replace(" por empates","")+".":""}</p>`;
+  return `<div class="wolfc"><div class="wf-top"><span class="wf-tag">🐺 Wolf</span><b class="${cj(wolf)}">${nm(wolf)}</b><small>${x.cands||(c.ultimo&&h>=17)?"último de la tabla":"sale último"}${x.cands?` · <button class="lk" data-wfx="1">cambiar</button>`:""}</small></div>
+    <div class="wf-ord" aria-label="Orden de salida">${orden.map((j,i)=>`<span class="${j===wolf?"w":""}"><i>${i+1}</i>${esc(apellido(nomAm(j)))}</span>`).join("")}</div>
+    <div class="wf-ops">${otros.map(j=>`<button data-wft="SOCIO" data-wfs="${esc(j)}" class="${on("SOCIO",j)}"><small>con</small><span class="${cj(j)}">${nm(j)}</span></button>`).join("")}
+      <button data-wft="LONE" class="solo ${on("LONE")}"><span>Lone Wolf</span><small>solo vs 3</small></button><button data-wft="BLIND" class="solo ${on("BLIND")}"><span>Blind Wolf</span><small>antes de salir</small></button></div>
+    ${res}</div>`;
+}
+function ligarWolf(p){
+  const h=AM.hoyo, key=p.partida_id+"|"+h, x=p.wolfH[h-1];
+  const guardar=d=>{ wEncolar(Object.assign({pid:p.partida_id,hoyo:h},d)); S.err=""; pintar();
+    enviarPendientes().then(r=>{ if(r.errores.length) S.err="No se pudo guardar: "+r.errores[0]; if(AM.act) traerAmistoso(AM.act.partida_id); }); };
+  document.querySelectorAll("[data-wfw]").forEach(b=>b.onclick=()=>{ AM.wolfSel[key]=b.dataset.wfw; pintar(); });
+  const cx=document.querySelector("[data-wfx]");
+  if(cx) cx.onclick=()=>{ delete AM.wolfSel[key]; if(x.tipo) guardar({tipo:"",wolf:"",socio:""}); else pintar(); };
+  document.querySelectorAll("[data-wft]").forEach(b=>b.onclick=()=>{ const wolf=wolfDelHoyo(p,h); if(!wolf) return;
+    const t=b.dataset.wft, s=b.dataset.wfs||"";
+    if(x.tipo===t&&(t!=="SOCIO"||x.socio===s)) guardar({tipo:"",wolf:"",socio:""});   /* tocar la elegida la saca */
+    else guardar({tipo:t,wolf,socio:s}); });
 }
 /* c: {pct(v), modo(v), get(j), set(j,v), nombre(j)} */
 function ligarEditor(pref,c){
@@ -2384,12 +2512,47 @@ function resumenMiEvento(e, jid){
       formato:m.formato, estado:m.estado, cerrado:m.cerrado, texto:m.texto,
       resultado: !m.cerrado ? "sin terminar" : (m.estado === 0 ? "empate" : ((m.estado > 0 ? "bags" : "resto") === lado(m) ? "ganó" : "perdió")) })) };
 }
+/* ═══ WOLF ═══ reglas predeterminadas (se pueden cambiar al crear la partida o durante el juego) */
+const WOLF_DEF={socio_gana:2,socio_pierde:2,lone_gana:4,lone_pierde:1,blind_gana:6,blind_pierde:2,empate:"NADA",ultimo:true,neto:true};
+const wolfCfg=c=>Object.assign({},WOLF_DEF,c||{});
+/* hoyo a hoyo: quién es el Wolf, el orden de salida, la elección y los puntos.
+   Orden: en el hoyo 1 el de la partida; cada hoyo el 2° pasa a salir 1°, …, y el 1° sale último (es el Wolf).
+   Hoyos 17 y 18 (si está activado): el último de la tabla es el Wolf y sale último; si hay empate, lo elige el grupo. */
+function calcWolf(ids, neto, cfg, decs){
+  const pts={}, H=[]; ids.forEach(j=>pts[j]=0); let arr=0, jugados=0;
+  for(let h=0;h<18;h++){
+    const rot=[0,1,2,3].map(k=>ids[(k+h)%4]); let wolf=rot[3], orden=rot, cands=null;
+    const d=decs[h+1]||null;
+    if(cfg.ultimo && h>=16){
+      const mn=Math.min(...ids.map(j=>pts[j])), ult=ids.filter(j=>pts[j]===mn);
+      if(ult.length===1) wolf=ult[0]; else { cands=ult; wolf=d&&ult.includes(d.wolf)?d.wolf:(d?d.wolf:null); }
+    }
+    if(d) wolf=d.wolf;
+    if(wolf) orden=rot.filter(j=>j!==wolf).concat([wolf]);
+    const x={h:h+1, wolf, orden, cands, tipo:d?d.tipo:null, socio:d&&d.tipo==="SOCIO"?d.socio:null, res:null, delta:{}, mult:1+arr};
+    const n=ids.map(j=>neto(j,h));
+    if(d && wolf && n.every(v=>v!=null)){
+      const W=d.tipo==="SOCIO"?[wolf,d.socio]:[wolf], R=ids.filter(j=>!W.includes(j));
+      const bw=Math.min(...W.map(j=>neto(j,h))), br=Math.min(...R.map(j=>neto(j,h)));
+      const k=d.tipo==="SOCIO"?"socio":d.tipo==="BLIND"?"blind":"lone";
+      jugados++;
+      if(bw<br){ W.forEach(j=>x.delta[j]=(+cfg[k+"_gana"]||0)*x.mult); x.res="W"; arr=0; }
+      else if(br<bw){ R.forEach(j=>x.delta[j]=(+cfg[k+"_pierde"]||0)*x.mult); x.res="R"; arr=0; }
+      else { x.res="="; if(cfg.empate==="ARRASTRA") arr++; }
+      Object.keys(x.delta).forEach(j=>pts[j]+=x.delta[j]);
+    }
+    H.push(x);
+  }
+  return {pts, H, jugados};
+}
 function armarPartida(a){
   const jug = a.jugadores || [], cancha = a.cancha || { par:[], idx:[] }, par = cancha.par || [], idx = cancha.idx || [];
   const gm = {}; (a.golpes || []).forEach(g => gm[g.j + "|" + g.h] = Number(g.g));
   jug.forEach(j => (j.g || []).forEach((v, h) => { if (v != null) gm[j.id + "|" + (h + 1)] = Number(v); }));
   const pct = pctN(a.porcentaje), base = {}; jug.forEach(j => base[j.id] = Number(j.hcp) || 0);
+  const wcfg = a.modalidad === "WOLF" ? wolfCfg(a.wolf) : null;
   const hcps = golpesJuego(base, pct, a.hcp_modo);
+  if (wcfg && !wcfg.neto) Object.keys(hcps).forEach(j => hcps[j] = 0);   /* wolf gross: nadie recibe golpes */
   const rep = {}; jug.forEach(j => rep[j.id] = calcReparto(hcps[j.id], idx));
   const neto = (j, h) => { const g = gm[j + "|" + (h + 1)]; return g == null ? null : g - rep[j][h]; };
   const ids = jug.map(j => j.id), pts = {}; ids.forEach(j => pts[j] = 0);
@@ -2399,8 +2562,14 @@ function armarPartida(a){
   if (a.modalidad === "FOURBALL"){ pts.A = 0; pts.B = 0; }
   const lagN = Math.min(Number(a.bolas) || ids.length, ids.length), lagMed = a.conteo !== "STABLEFORD", lag = [];
   if (a.modalidad === "LAGUNEADA") pts.T = 0;
-  let up = 0, hoyos = [], jugados = 0, parado = false, cerrado = false, falta = null;
-  for (let h = 0; h < 18; h++){
+  let up = 0, hoyos = [], jugados = 0, parado = false, cerrado = false, falta = null, wolfH = null;
+  if (wcfg){
+    const decs = {}; (a.wolf_hoyos || []).forEach(d => decs[+d.h] = d);
+    const w = calcWolf(ids, neto, wcfg, decs);
+    Object.assign(pts, w.pts); jugados = w.jugados; wolfH = w.H;
+    hoyos = w.H.map(x => x.res == null ? null : (x.res === "=" ? "=" : (x.res === "W" ? (x.tipo === "SOCIO" ? [x.wolf, x.socio] : [x.wolf]) : ids.filter(j => j !== x.wolf && j !== x.socio)).join("+")));
+  }
+  for (let h = 0; h < 18 && !wcfg; h++){
     const n = {}; let incompleto = false;
     ids.forEach(j => { const v = neto(j, h); n[j] = v; if (v == null) incompleto = true; });
     if (a.modalidad === "MATCH"){
@@ -2448,7 +2617,7 @@ function armarPartida(a){
   if (a.modalidad === "MATCH"){ const rest = 18 - jugados, v = Math.abs(up);
     resumen = jugados === 0 ? "Sin empezar" : (cerrado && rest > 0 ? v + "&" + rest : (v === 0 ? (jugados === 18 ? "Empatados" : "AS") : v + " UP"));
     lider = up > 0 ? ids[0] : (up < 0 ? ids[1] : ""); }
-  else if (a.modalidad === "P420" || a.modalidad === "STABLEFORD"){ const orden = ids.slice().sort((x, y) => pts[y] - pts[x]); resumen = orden.map(j => pts[j]).join(" - "); lider = (orden.length > 1 && pts[orden[0]] === pts[orden[1]]) ? "" : orden[0]; }
+  else if (a.modalidad === "P420" || a.modalidad === "STABLEFORD" || a.modalidad === "WOLF"){ const orden = ids.slice().sort((x, y) => pts[y] - pts[x]); resumen = orden.map(j => pts[j]).join(" - "); lider = (orden.length > 1 && pts[orden[0]] === pts[orden[1]]) ? "" : orden[0]; }
   else if (a.modalidad === "MEDAL"){ const orden = ids.slice().sort((x, y) => pts[x] - pts[y]); resumen = orden.map(j => fmtRel(pts[j])).join(" · "); lider = (orden.length > 1 && pts[orden[0]] === pts[orden[1]]) ? "" : orden[0]; }
   else if (a.modalidad === "LAGUNEADA"){ resumen = !jugados ? "—" : (lagMed ? fmtRel(pts.T) : pts.T + " pts"); }
   else { resumen = pts.A + " a " + pts.B; lider = pts.A > pts.B ? "A" : (pts.B > pts.A ? "B" : ""); }
@@ -2456,6 +2625,7 @@ function armarPartida(a){
     desempate:des, ld_hoyo:a.ld_hoyo || null, ba_hoyo:a.ba_hoyo || null, premios:a.premios || [],
     torneo_id:a.torneo_id || null, linea:a.linea || null, bolas:Number(a.bolas) || 0, conteo:a.conteo || null, lag, nBolas:lagN,
     p_bola:pb, p_suma:psu, cancha:{ id:cancha.id, nombre:cancha.nombre, recorrido:cancha.recorrido, par, idx },
+    wolf:wcfg, wolfH, crudo:wcfg ? a : null,
     jugadores: jug.map(j => ({ id:j.id, lado:String(j.lado || ""), hcp:Number(j.hcp) || 0, recibe:hcps[j.id], rep:rep[j.id],
       golpes:[...Array(18)].map((_, h) => gm[j.id + "|" + (h + 1)] ?? null) })),
     puntos:pts, up, hoyos, jugados, cerrado, falta_hoyo:falta, resumen, lider };
@@ -2501,7 +2671,9 @@ async function apiSB(a, d = {}){
       const jugadores = js.map((j, i) => { const s = String(j), o = s.indexOf("INV:") === 0 ? { invitado:s.slice(4) } : { jugador_id:+s };
         o.lado = ls[i] || String(i + 1); if (hs[i] != null && hs[i] !== "") o.hcp = hs[i]; return o; });
       return rpc("crear_partida", { p:{ modalidad:d.modalidad, cancha_id:d.cancha_id, hcp_modo:d.hcp_modo, porcentaje:d.porcentaje,
-        p_bola:d.p_bola, p_suma:d.p_suma, dia:d.dia || "", desempate:!!Number(d.desempate), ld_hoyo:d.ld_hoyo || "", ba_hoyo:d.ba_hoyo || "", jugadores } }); }
+        p_bola:d.p_bola, p_suma:d.p_suma, dia:d.dia || "", desempate:!!Number(d.desempate), ld_hoyo:d.ld_hoyo || "", ba_hoyo:d.ba_hoyo || "", jugadores,
+        wolf:d.wolf_json ? J(d.wolf_json) : undefined } }); }
+    case "wolfHoyo":     return rpc("wolf_hoyo", { p_partida:d.partida_id, p_hoyo:+d.hoyo, p:{ wolf:d.wolf || "", tipo:d.tipo || "", socio:d.socio || "" } });
     case "amistoso":     { const r = await rpc("partida", { p_partida:d.partida_id }); return r.ok ? { ok:true, partida:armarPartida(r.partida) } : r; }
     case "marcarPremio":  return rpc("marcar_premio", { p_juego:d.juego, p_tipo:d.tipo, p_jugador:d.jugador || "" });
     case "premiosEvento": { const p = {}; ["ld_hoyo","ba_hoyo"].forEach(k => { if (k in d) p[k] = d[k]; }); return rpc("actualizar_evento", { p_evento:d.evento_id, p }); }
@@ -2521,7 +2693,8 @@ async function apiSB(a, d = {}){
       return rpc("cerrar_partida", { p_partida:d.partida_id, p_resultado: r0.ok ? armarPartida(r0.partida).resumen : "" }); }
     case "borrarAmistoso": return rpc("borrar_partida", { p_partida:d.partida_id });
     case "hcpAmistoso": {
-      const r = await rpc("hcp_partida", { p_partida:d.partida_id, p:{ hcps:J(d.hcps_json) || {}, porcentaje:d.porcentaje, hcp_modo:d.hcp_modo } });
+      const r = await rpc("hcp_partida", { p_partida:d.partida_id, p:{ hcps:J(d.hcps_json) || {}, porcentaje:d.porcentaje, hcp_modo:d.hcp_modo,
+        wolf:d.wolf_json ? J(d.wolf_json) : undefined } });
       return r.ok ? apiSB("amistoso", d) : r; }
     case "crearCancha": {
       const idx = String(d.idx || "").split(",").map(s => s.trim()).filter(Boolean).map(Number);
@@ -2776,7 +2949,7 @@ function vistaJugar(){
 }
 function ligarJugar(){
   const am=document.getElementById("jAm");
-  if(am) am.onclick=()=>{ AM.nueva=true; AM.act=null; AM.ld=""; AM.ba=""; AM.desempate=false; AM.sel=[String(S.ses.jugador.id)]; AM.hcpEd={}; AM.pct=100; AM.hcp_modo="DIFERENCIA"; AM.canchaNueva=false; S.err=""; location.hash="#/amistosos"; };
+  if(am) am.onclick=()=>{ AM.nueva=true; AM.act=null; AM.ld=""; AM.ba=""; AM.desempate=false; AM.sel=[String(S.ses.jugador.id)]; AM.hcpEd={}; AM.pct=100; AM.hcp_modo="DIFERENCIA"; AM.wolf=wolfCfg(); AM.canchaNueva=false; S.err=""; location.hash="#/amistosos"; };
   const to=document.getElementById("jTo");
   if(to) to.onclick=()=>{ tnNuevo(); S.err=""; location.hash="#/torneo-nuevo"; };
   const ry=document.getElementById("jRy");
@@ -2829,8 +3002,8 @@ function ligarHojaPremio(){
 const apellido=n=>{ const p=String(n||"").trim().split(/\s+/); return p.length>1?p.slice(1).join(" "):p[0]; };
 let TN={act:null};
 function tnNuevo(){ TN=Object.assign({act:TN.act},{nombre:"",cancha:"",modalidad:"LAGUNEADA",bolas:2,conteo:"MEDAL",hcp_modo:"COMPLETO",pct:100,
-  ld:"",ba:"",desempate:false,lineas:[[String(S.ses.jugador.id)]],hcpInv:{},pick:null,canchaNueva:false}); }
-const tnCupo=m=>m==="MATCH"?2:m==="P420"?3:m==="FOURBALL"?4:0;
+  ld:"",ba:"",desempate:false,wolf:wolfCfg(),lineas:[[String(S.ses.jugador.id)]],hcpInv:{},pick:null,canchaNueva:false}); }
+const tnCupo=m=>m==="MATCH"?2:m==="P420"?3:(m==="FOURBALL"||m==="WOLF")?4:0;
 const tnHcp=j=>esInv(j)?(TN.hcpInv[j]||0):((S.cat&&S.cat.hcp||{})[String(j)]??0);
 function tnValido(){ const c=tnCupo(TN.modalidad);
   if(!TN.lineas.length) return "Agregá al menos una línea";
@@ -2848,7 +3021,7 @@ function vistaNuevoTorneo(){
       const lado=TN.modalidad==="FOURBALL"?(k<2?"b":"o"):TN.modalidad==="MATCH"?(["b","o"][k]):"";
       return j?`<div class="slot lleno ${lado?"s-"+lado:""}">${avAm(j,"sm")}<span class="sn">${esc(nomAm(j))}<small>hcp ${fmtH(tnHcp(j))}</small></span><button class="sx" data-tnsaca="${i}:${k}" aria-label="Sacar">×</button></div>`
         :(k===l.length?`<button class="slot vac" data-tnpone="${i}"><i>+</i><span>Agregar jugador</span></button>`:`<div class="slot vac apag"><i>+</i></div>`); }).join("")}</div>
-    ${TN.modalidad==="FOURBALL"?`<div class="small muted" style="margin-top:6px">Los dos primeros contra los dos últimos.</div>`:TN.modalidad==="MATCH"?`<div class="small muted" style="margin-top:6px">Uno contra el otro.</div>`:""}</div>`;
+    ${TN.modalidad==="WOLF"?`<div class="small muted" style="margin-top:6px">Orden de salida en el hoyo 1: el 4° es el primer Wolf.${l.length===4?` <button class="lk" data-tnsort="${i}">🎲 Sortear</button>`:""}</div>`:TN.modalidad==="FOURBALL"?`<div class="small muted" style="margin-top:6px">Los dos primeros contra los dos últimos.</div>`:TN.modalidad==="MATCH"?`<div class="small muted" style="margin-top:6px">Uno contra el otro.</div>`:""}</div>`;
   return `<button class="btn volver-vivo" id="tnVolver">‹ Jugar</button>
   <h1>Torneo amistoso</h1>
   <p class="lead">Varias líneas juegan a la vez la misma modalidad. Cada línea carga sus golpes y todos siguen la tabla en vivo.</p>
@@ -2858,6 +3031,7 @@ function vistaNuevoTorneo(){
     <label class="f">Modalidad</label><select id="tnmod">${Object.entries(MODAL).map(([k,v])=>`<option value="${k}" ${TN.modalidad===k?"selected":""}>${v}</option>`).join("")}</select>
     ${TN.modalidad==="LAGUNEADA"?`<label class="f">Pelotas que cuentan en cada hoyo</label>${chips("data-tnb",[[1,"La mejor"],[2,"Las 2 mejores"],[3,"Las 3 mejores"],[0,"Todas"]],TN.bolas)}
       <label class="f">Cómo se cuenta</label>${chips("data-tnc",[["MEDAL","Medal (golpes)"],["STABLEFORD","Stableford (puntos)"]],TN.conteo)}`:""}
+    ${TN.modalidad==="WOLF"?`<label class="f">Reglas del Wolf</label>${editorWolf(TN.wolf,"tw")}`:""}
     ${TN.modalidad==="FOURBALL"?`<label class="chk"><input type="checkbox" id="tndes" ${TN.desempate?"checked":""}> Desempata la 2da pelota</label>`:""}
     <label class="f">Handicap</label>${chips("data-tnp",PCTS.map(x=>[x,x+"\u00a0%"]),TN.pct)}${chips("data-tnm",[["DIFERENCIA","Llevar a 0 (por línea)"],["COMPLETO","Completo"]],TN.hcp_modo)}
     <div class="row2"><div><label class="f">Long drive</label>${selHoyo("tnld",TN.ld)}</div><div><label class="f">Best approach</label>${selHoyo("tnba",TN.ba)}</div></div>
@@ -2899,7 +3073,7 @@ async function traerTorneo(id){
 /* tabla del torneo: laguneada por equipo; stableford y medal por jugador */
 function tablaTorneo(t){
   const md=t.modalidad;
-  if(md!=="LAGUNEADA" && !INDIV(md)) return null;
+  if(md!=="LAGUNEADA" && md!=="WOLF" && !INDIV(md)) return null;
   const med = md==="MEDAL" || (md==="LAGUNEADA" && t.conteo!=="STABLEFORD");
   const filas = md==="LAGUNEADA"
     ? t.lineas.map(p=>({p, nombre:"Línea "+p.linea, sub:p.jugadores.map(j=>apellido(nomAm(j.id))).join(" · "), pts:p.puntos.T||0, hoyos:p.jugados}))
@@ -2910,7 +3084,7 @@ function tablaTorneo(t){
 }
 function lineaTorneo(t){
   return t.modalidad==="LAGUNEADA"?(t.bolas?(t.bolas===1?"la mejor pelota":"las "+t.bolas+" mejores pelotas"):"todas las pelotas")+" · "+(t.conteo==="STABLEFORD"?"stableford":"medal")+" neto"
-    :MODAL[t.modalidad].replace(/ \(.*\)$/,"");
+    :MODAL[t.modalidad].replace(/ \(.*\)$/,"")+(t.modalidad==="WOLF"&&t.wolf?" · "+(wolfCfg(t.wolf).neto?"neto":"gross"):"");
 }
 /* mi puesto en el torneo (mi línea en la laguneada; yo en stableford y medal) */
 function miPuesto(t,tb){
@@ -2967,7 +3141,9 @@ function ligarTorneo(){
   const nom=document.getElementById("tnnom"); if(nom){ nom.value=TN.nombre||""; nom.oninput=()=>{ TN.nombre=nom.value; }; }
   const can=document.getElementById("tncan"); if(can) can.onchange=()=>{ if(can.value==="NUEVA"){ TN.canchaNueva=true; S.err=""; pintar(); return; } TN.cancha=can.value; };
   const mod=document.getElementById("tnmod"); if(mod) mod.onchange=()=>{ TN.modalidad=mod.value; const c=tnCupo(mod.value);
-    TN.lineas=TN.lineas.map(l=>c?l.slice(0,c):l.slice(0,4)); TN.hcp_modo=(mod.value==="MATCH"||mod.value==="P420"||mod.value==="FOURBALL")?"DIFERENCIA":"COMPLETO"; pintar(); };
+    TN.lineas=TN.lineas.map(l=>c?l.slice(0,c):l.slice(0,4)); TN.hcp_modo=(mod.value==="MATCH"||mod.value==="P420"||mod.value==="FOURBALL"||mod.value==="WOLF")?"DIFERENCIA":"COMPLETO"; pintar(); };
+  if(TN.lineas&&TN.modalidad==="WOLF"){ if(!TN.wolf) TN.wolf=wolfCfg(); ligarWolfCfg("tw",TN.wolf); }
+  document.querySelectorAll("[data-tnsort]").forEach(x=>x.onclick=()=>{ const i=+x.dataset.tnsort; TN.lineas[i]=mezclar(TN.lineas[i]); pintar(); });
   document.querySelectorAll("[data-tnb]").forEach(x=>x.onclick=()=>{ TN.bolas=+x.dataset.tnb; pintar(); });
   document.querySelectorAll("[data-tnc]").forEach(x=>x.onclick=()=>{ TN.conteo=x.dataset.tnc; pintar(); });
   document.querySelectorAll("[data-tnp]").forEach(x=>x.onclick=()=>{ TN.pct=+x.dataset.tnp; pintar(); });
@@ -2982,7 +3158,7 @@ function ligarTorneo(){
   const cr=document.getElementById("tnCrear");
   if(cr) cr.onclick=async()=>{ cr.disabled=true; cr.textContent="Creando…";
     const r=await api("crearTorneo",{nombre:TN.nombre||"",cancha_id:TN.cancha,modalidad:TN.modalidad,bolas:TN.bolas,conteo:TN.conteo,
-      hcp_modo:TN.hcp_modo,porcentaje:TN.pct,ld_hoyo:TN.ld||"",ba_hoyo:TN.ba||"",desempate:TN.desempate,
+      hcp_modo:TN.hcp_modo,porcentaje:TN.pct,ld_hoyo:TN.ld||"",ba_hoyo:TN.ba||"",desempate:TN.desempate,wolf:TN.modalidad==="WOLF"?TN.wolf:undefined,
       lineas:TN.lineas.map(l=>l.map(j=>esInv(j)?{invitado:j.slice(4),hcp:TN.hcpInv[j]||0}:{jugador_id:+j}))},"POST");
     if(!r.ok){ S.err=r.error; pintar(); return; }
     S.err=""; TN.lineas=null; TN.act=null; refrescar(true); location.hash="#/torneo/"+r.torneo_id; };
@@ -2995,7 +3171,7 @@ function filaAm(p){
   if(p.modalidad==="LAGUNEADA") return `<div class="mrow am am3" data-p="${p.partida_id}">
     <div class="lado"><div class="pj">${grupoAv(J,avAm,"sm")}<div class="nm nm3"><b>Línea ${p.linea||1}</b> <span class="vs">·</span> ${J.map(j=>`<span>${esc(apellido(nomAm(j)))}</span>`).join(' <span class="vs">·</span> ')}</div></div></div>
     <span class="est ${fin}">${esc(p.resumen||"—")}</span><div class="sub">${p.jugados?`${p.jugados} hoyo${p.jugados===1?"":"s"}`:"por salir"}</div></div>`;
-  if(p.modalidad==="P420"||INDIV(p.modalidad)) return `<div class="mrow am am3" data-p="${p.partida_id}">
+  if(p.modalidad==="P420"||p.modalidad==="WOLF"||INDIV(p.modalidad)) return `<div class="mrow am am3" data-p="${p.partida_id}">
     <div class="lado"><div class="pj">${grupoAv(J,avAm,"sm")}<div class="nm nm3">${J.map(j=>`<span class="c-${colAm(p,j)}">${esc(nomAm(j))}</span>`).join(' <span class="vs">·</span> ')}</div></div></div>
     <span class="est ${lid} ${fin}">${esc(p.resumen||"—")}</span><div class="sub">${sub}</div></div>`;
   const A=p.jugadores.filter(j=>colAm(p,j.id)==="b").map(j=>j.id), B=p.jugadores.filter(j=>colAm(p,j.id)==="o").map(j=>j.id);
@@ -3291,11 +3467,11 @@ const nomAm = j => esInv(j) ? String(j).slice(4) : nom(+j);
 function avAm(j,cls=""){ if(!esInv(j)) return av(+j,cls,true);
   const n=String(j).slice(4).trim().split(" "); const ini=((n[0]||"?")[0]+(n[1]?n[1][0]:"")).toUpperCase();
   return `<span class="av ${cls} ini inv">${ini}</span>`; }
-const MODAL={MATCH:"Match 1 vs 1",P420:"4-2-0 (tres jugadores)",FOURBALL:"Fourball 2 vs 2",STABLEFORD:"Stableford (2 a 4 jugadores)",MEDAL:"Medal (2 a 4 jugadores)",LAGUNEADA:"Laguneada (cada línea es un equipo)"};
+const MODAL={MATCH:"Match 1 vs 1",P420:"4-2-0 (tres jugadores)",FOURBALL:"Fourball 2 vs 2",WOLF:"Wolf (4 jugadores)",STABLEFORD:"Stableford (2 a 4 jugadores)",MEDAL:"Medal (2 a 4 jugadores)",LAGUNEADA:"Laguneada (cada línea es un equipo)"};
 const INDIV=m=>m==="STABLEFORD"||m==="MEDAL";
 const cupoAm=m=>m==="MATCH"?2:m==="P420"?3:4;
 const listoAm=()=>INDIV(AM.modalidad)?AM.sel.length>=2:AM.sel.length===cupoAm(AM.modalidad);
-let AM={pct:100, hcpEd:{}, editH:false, ed:null, hcpInv:{}, lista:null, nueva:false, sel:[], lados:{}, modalidad:"MATCH", cancha:"", hcp_modo:"DIFERENCIA", p_bola:1, p_suma:0, act:null, hoyo:1, canchaNueva:false, par:Array(18).fill(4), idx:Array(18).fill("")};
+let AM={pct:100, hcpEd:{}, editH:false, ed:null, hcpInv:{}, lista:null, nueva:false, sel:[], lados:{}, modalidad:"MATCH", cancha:"", hcp_modo:"DIFERENCIA", p_bola:1, p_suma:0, wolf:wolfCfg(), wolfSel:{}, act:null, hoyo:1, canchaNueva:false, par:Array(18).fill(4), idx:Array(18).fill("")};
 
 /* nombre corto para parejas: "Mato & Fran" (si dos se llaman igual, va el nombre completo) */
 /* parejas: cada jugador en su renglón, con su foto y el nombre completo del Tour */
@@ -3346,7 +3522,7 @@ function vistaAmistosos(){
     if(p.modalidad==="LAGUNEADA") return `<div class="mrow am am3" data-p="${p.partida_id}">
     <div class="lado"><div class="pj">${grupoAv(J,avAm,"sm")}<div class="nm nm3"><b>Línea ${p.linea||1}</b> <span class="vs">·</span> ${J.map(j=>`<span>${esc(apellido(nomAm(j)))}</span>`).join(' <span class="vs">·</span> ')}</div></div></div>
     <span class="est ${fin}">${esc(p.resumen||"—")}</span><div class="sub">${p.jugados?`${p.jugados} hoyo${p.jugados===1?"":"s"}`:"por salir"}</div></div>`;
-  if(p.modalidad==="P420"||INDIV(p.modalidad)) return `<div class="mrow am am3" data-p="${p.partida_id}">
+  if(p.modalidad==="P420"||p.modalidad==="WOLF"||INDIV(p.modalidad)) return `<div class="mrow am am3" data-p="${p.partida_id}">
       <div class="lado"><div class="pj">${grupoAv(J,avAm,"sm")}<div class="nm nm3">${J.map(j=>`<span class="c-${colAm(p,j)}">${esc(nomAm(j))}</span>`).join(' <span class="vs">·</span> ')}</div></div></div>
       <span class="est ${lid} ${fin}">${esc(p.resumen||"—")}</span><div class="sub">${sub}</div></div>`;
     const A=p.jugadores.filter(j=>colAm(p,j.id)==="b").map(j=>j.id), B=p.jugadores.filter(j=>colAm(p,j.id)==="o").map(j=>j.id);
@@ -3357,7 +3533,7 @@ function vistaAmistosos(){
   };
 
   return `<h1>Amistosos</h1>
-  <p class="lead">Las partidas de todos los días: match, 4-2-0 o fourball. Quedan guardadas en tu perfil.</p>
+  <p class="lead">Las partidas de todos los días: match, 4-2-0, fourball o wolf. Quedan guardadas en tu perfil.</p>
   <button class="btn" id="nuevaAm">+ Nueva partida</button>
   ${abiertas.length?`<h2>En juego</h2><div class="card">${abiertas.map(fila).join("")}</div>`:""}
   ${listas.length?`<h2>Terminadas</h2><div class="card">${listas.map(fila).join("")}</div>`:""}
@@ -3410,24 +3586,29 @@ function vistaNuevoAm(){
   </div>
   <div class="card"><h3>Jugadores <span class="pill">${AM.sel.length} de ${cupo}</span></h3>
     ${AM.modalidad==="FOURBALL"?`<p class="small muted" style="margin:2px 0 6px">Los dos primeros que elijas son una pareja, los otros dos la rival.</p>`:""}
-    ${AM.sel.length?`<div class="elegidos">${AM.sel.map((j,i)=>{ const c=AM.modalidad==="FOURBALL"?(i<2?"b":"o"):(["b","o","y"][i]||"b");
+    ${AM.modalidad==="WOLF"?`<p class="small muted" style="margin:2px 0 6px">El orden es el de salida en el hoyo 1: el 4° es el primer Wolf. Después rota solo.</p>
+      ${AM.sel.length?`<div class="ordw">${AM.sel.map((j,i)=>`<div class="ow"><i>${i+1}°</i>${avAm(j,"sm")}<span class="c-${["b","o","y","v"][i]}">${esc(nomAm(j))}</span>${i===3?`<em>🐺 Wolf</em>`:""}
+        ${i?`<button data-amsube="${i}" aria-label="Subir a ${esc(nomAm(j))}">↑</button>`:"<b></b>"}<button data-am="${esc(j)}" aria-label="Sacar a ${esc(nomAm(j))}">×</button></div>`).join("")}</div>
+        ${AM.sel.length===4?`<button class="btn sec" id="amSortea" style="margin:8px 0 0">🎲 Sortear el orden</button>`:""}`:""}`
+    :AM.sel.length?`<div class="elegidos">${AM.sel.map((j,i)=>{ const c=AM.modalidad==="FOURBALL"?(i<2?"b":"o"):(["b","o","y"][i]||"b");
       return `<button class="elg" data-am="${esc(j)}" aria-label="Sacar a ${esc(nomAm(j))}">${avAm(j,"sm")}<span class="c-${c}">${esc(nomAm(j))}</span><i>×</i></button>`; }).join("")}</div>`:""}
     <p class="small muted" style="margin:4px 0 0">Tocá un jugador de la lista para sumarlo; tocá su nombre arriba para sacarlo.</p>
     <button class="btn sec" id="addInv" style="margin:8px 0">+ Agregar un invitado</button>
     <div class="jgrid">${jug.map(j=>{ const on=AM.sel.includes(String(j.id));
       return `<button class="jchip ${on?"b":""}" data-am="${j.id}">${avAm(j.id)}<span class="jn">${esc(j.nombre)}</span><span class="jh">${hcp[String(j.id)]??"—"}</span></button>`; }).join("")}</div>
   </div>
+  ${AM.modalidad==="WOLF"?`<div class="card"><h3>Reglas del Wolf</h3><p class="small muted" style="margin:0 0 4px">Puntos que se lleva cada uno. Se pueden cambiar también durante la partida.</p>${editorWolf(AM.wolf,"nw")}</div>`:""}
   ${AM.sel.length>=2?`<div class="card"><h3>Handicaps de juego</h3><p class="small muted" style="margin:0 0 4px">Tocá el número para escribirlo. Se pueden cambiar también durante la partida.</p>
     ${editorHcp({ids:AM.sel,base:baseAm(),pct:AM.pct,modo:AM.hcp_modo,idx:canAm().idx,nombre:nomAm,pref:"n"})}</div>`:""}
   <button class="btn" id="crearAm" ${listoAm()?"":"disabled"}>Empezar la partida</button>
   <div class="err">${esc(S.err)}</div>`;
 }
 function vistaAmistoso(){
-  const p=AM.act, par=p.cancha.par;
+  const p=pWolf(AM.act), par=p.cancha.par, wolfP=p.modalidad==="WOLF";
   const pdA=pendDe(p.partida_id), pkA=new Set(Object.keys(pdA));
   const J=p.jugadores.map(j=>Object.assign({},j,{golpes:j.golpes.map((g,h)=>pdA[j.id+"|"+(h+1)]!=null?pdA[j.id+"|"+(h+1)]:g)})), ids=J.map(j=>j.id);
   const puedo = ids.includes(String(S.ses.jugador.id)) || S.ses.jugador.rol==="admin";
-  const cl=j=>colAm(p,j.id), color=j=>({b:"bags",o:"rojo2",y:"amar"})[cl(j)];
+  const cl=j=>colAm(p,j.id), color=j=>({b:"bags",o:"rojo2",y:"amar",v:"verde"})[cl(j)];
   const ladoA=J.filter(j=>cl(j)==="b"), ladoB=J.filter(j=>cl(j)==="o");
   const golpesTxt=l=>l.map(j=>j.recibe).every(x=>x===0)?"sin golpes":(l.length===1?`recibe ${l[0].recibe} golpe${l[0].recibe===1?"":"s"}`:"reciben "+l.map(j=>j.recibe).join(" y "));
   const stc=p.lider?(" "+colAm(p,p.lider==="A"?(J.find(j=>j.lado==="A")||{}).id:(p.lider==="B"?(J.find(j=>j.lado==="B")||{}).id:p.lider))):"";
@@ -3435,7 +3616,7 @@ function vistaAmistoso(){
   const minP=Math.min(...J.map(j=>p.puntos[j.id]||0));
   const ladoDe=k=>k==="A"?ladoA:ladoB;
   const lidAm=!p.jugados?"":(p.modalidad==="FOURBALL"?p.lider:(p.lider===(ladoA[0]||{}).id?"A":p.lider===(ladoB[0]||{}).id?"B":""));
-  const lista3 = p.modalidad==="P420"||INDIV(p.modalidad);
+  const lista3 = p.modalidad==="P420"||wolfP||INDIV(p.modalidad);
   const fv=v=>v==null?"":(p.conteo==="STABLEFORD"?String(v):fmtRel(v));
   const sumaLag=(d,h,k)=>{ let t=null; for(let x=d-1;x<h;x++){ const r=p.lag&&p.lag[x]; if(r){ const v=k==null?r.reduce((a,b)=>a+b,0):r[k]; if(v!=null) t=(t||0)+v; } } return t; };
   const filasLag=(d,h)=>{ if(p.modalidad!=="LAGUNEADA") return ""; let out="";
@@ -3444,7 +3625,7 @@ function vistaAmistoso(){
     return out; };
   const marcador = lista3
     ? `<div class="p420">${J.slice().sort((a,b)=>(p.puntos[b.id]||0)-(p.puntos[a.id]||0)).map((j,i,arr)=>`<div class="p4 ${cl(j)} ${i===0&&(p.puntos[j.id]||0)>(p.puntos[(arr[1]||{}).id]||0)?"lider":""}"><div>${avAm(j.id)}<b>${esc(nomAm(j.id))}</b></div><span>${p.modalidad==="MEDAL"?fmtRel(p.puntos[j.id]||0):(p.puntos[j.id]||0)}${p.modalidad==="P420"?`<small>(${(p.puntos[j.id]||0)-minP})</small>`:""}</span></div>`).join("")}
-       <div class="small muted" style="text-align:center">${p.jugados?("hoyo "+p.jugados):"por salir"} · ${p.modalidad==="P420"?"6 puntos por hoyo · entre paréntesis, la diferencia con el último":p.modalidad==="MEDAL"?"medal neto: golpes sobre el par":"puntos stableford neto"}</div></div>`
+       <div class="small muted" style="text-align:center">${p.jugados?("hoyo "+p.jugados):"por salir"} · ${p.modalidad==="P420"?"6 puntos por hoyo · entre paréntesis, la diferencia con el último":wolfP?"puntos Wolf":p.modalidad==="MEDAL"?"medal neto: golpes sobre el par":"puntos stableford neto"}</div></div>`
     : p.modalidad==="LAGUNEADA"
     ? `<div class="lagbox"><div><span>${p.nBolas>=J.length?"Todas las pelotas":p.nBolas===1?"La mejor pelota":"Las "+p.nBolas+" mejores pelotas"} · ${p.conteo==="STABLEFORD"?"stableford":"medal"} neto</span><small>Línea ${p.linea||1} · ${p.jugados} hoyo${p.jugados===1?"":"s"} completo${p.jugados===1?"":"s"}</small></div><b>${esc(p.resumen)}</b></div>`
     : hdrMatch({A:{ids:ladoA.map(j=>j.id),nombre:nomAm,col:"b",sub:golpesTxt(ladoA)},B:{ids:ladoB.map(j=>j.id),nombre:nomAm,col:"o",sub:golpesTxt(ladoB)},
@@ -3463,19 +3644,28 @@ function vistaAmistoso(){
       let ac=0; for(let x=0;x<=k;x++){ if(p.hoyos[x]===J[0].id) ac++; else if(p.hoyos[x]===J[1].id) ac--; }
       return `<td class="${ac>0?"b":ac<0?"o":""}">${ac===0?"AS":Math.abs(ac)+"UP"}</td>`; }).join("")}<td></td></tr>`:""}
     ${filasLag(d,h)}
+    ${wolfP?`<tr class="clas wolfr"><td class="l">🐺 Wolf</td>${[...Array(h-d+1)].map((_,i)=>{ const x=p.wolfH[d-1+i];
+      if(!x||!x.wolf||!x.tipo) return "<td></td>";
+      return `<td><span class="wi c-${colAm(p,x.wolf)} ${x.tipo!=="SOCIO"?"solo":""}" title="${esc(nomAm(x.wolf))}${x.tipo==="SOCIO"?" con "+esc(nomAm(x.socio)):x.tipo==="LONE"?" (Lone Wolf)":" (Blind Wolf)"}">${iniAm(x.wolf)}</span></td>`; }).join("")}<td></td></tr>`:""}
     </tbody></table></div>`;
   const editAm = !(puedo && p.estado!=="CERRADA") ? "" : (AM.editH && AM.ed
     ? `<div class="card"><h3>Handicaps de juego</h3><p class="small muted" style="margin:0 0 4px">Al guardar se recalculan todos los hoyos ya cargados.</p>
         ${editorHcp({ids:p.jugadores.map(j=>j.id),base:AM.ed.base,pct:AM.ed.pct,modo:AM.ed.modo,idx:p.cancha.idx,nombre:nomAm,pref:"e"})}
-        <div class="row2" style="margin-top:10px"><button class="btn sec" id="cancelH">Cancelar</button><button class="btn" id="guardarH">Guardar handicaps</button></div></div>`
-    : `<button class="btn sec" id="editH" style="margin:4px 0 10px">✎ Golpes: ${p.jugadores.map(j=>esc(nomAm(j.id))+" "+j.recibe).join(" · ")}${pctN(p.porcentaje)!==100?" ("+pctN(p.porcentaje)+" %)":""}</button>`);
+        ${wolfP?`<h3 style="margin-top:16px">Reglas del Wolf</h3><p class="small muted" style="margin:0 0 4px">Al guardar se recalculan los puntos de todos los hoyos.</p>${editorWolf(AM.ed.wolf,"ew")}`:""}
+        <div class="row2" style="margin-top:10px"><button class="btn sec" id="cancelH">Cancelar</button><button class="btn" id="guardarH">${wolfP?"Guardar cambios":"Guardar handicaps"}</button></div></div>`
+    : `<button class="btn sec" id="editH" style="margin:4px 0 10px">✎ ${wolfP?"Handicaps y reglas · ":""}Golpes: ${p.jugadores.map(j=>esc(nomAm(j.id))+" "+j.recibe).join(" · ")}${pctN(p.porcentaje)!==100?" ("+pctN(p.porcentaje)+" %)":""}</button>`);
   const carga = !puedo?`<div class="aviso">Solo los que juegan esta partida pueden cargar golpes.</div>`
     : (p.estado==="CERRADA" ? "" : bloqueCarga({mid:p.partida_id, jug:p.jugadores.map(j=>j.id), hoyo:AM.hoyo, par,
         guardado:(id,i)=>(p.jugadores.find(x=>x.id===id)||{golpes:[]}).golpes[i], nombre:nomAm, avatarDe:id=>avAm(id),
         premiosEn:h=>premiosHoyo(p,h), premios:()=>p.premios, color:id=>colAm(p,id),
-        recibe:id=>(p.jugadores.find(x=>x.id===id)||{}).recibe||0, golpeEn:(id,i)=>((p.jugadores.find(x=>x.id===id)||{}).rep||[])[i]||0, hechoHoyo:i=>p.jugadores.every(j=>j.golpes[i]!=null)}));
+        recibe:id=>(p.jugadores.find(x=>x.id===id)||{}).recibe||0, golpeEn:(id,i)=>((p.jugadores.find(x=>x.id===id)||{}).rep||[])[i]||0, hechoHoyo:i=>p.jugadores.every(j=>j.golpes[i]!=null),
+        extra:wolfP?(h=>wolfCarga(p,h)):null,
+        tag:wolfP?(id=>{ const x=p.wolfH[AM.hoyo-1], w=wolfDelHoyo(p,AM.hoyo);
+          return id===w?`<span class="wtag">🐺 ${x.tipo==="LONE"?"Lone ":x.tipo==="BLIND"?"Blind ":""}Wolf</span>`:(x.tipo==="SOCIO"&&id===x.socio?`<span class="wtag s">compañero</span>`:""); }):null}));
   const enCarga=puedo&&p.estado!=="CERRADA";
-  const tarjetas=tramo(1,9)+tramo(10,18)+leyenda(pkA.size>0,p.modalidad==="LAGUNEADA"?"gbk":"win")+(INDIV(p.modalidad)||p.modalidad==="LAGUNEADA"?"":lineaStb(J.map(j=>({nombre:nomAm(j.id),golpes:j.golpes,rep:j.rep,cls:"c-"+cl(j)})),par));
+  const tarjetas=tramo(1,9)+tramo(10,18)+leyenda(pkA.size>0,p.modalidad==="LAGUNEADA"?"gbk":"win")
+    +(wolfP?`<p class="small muted" style="margin:6px 4px 0">🐺 Wolf: las iniciales de quien fue Wolf en cada hoyo; en recuadro, si jugó solo (Lone o Blind). En color, los que sumaron en el hoyo.</p>`:"")
+    +(INDIV(p.modalidad)||wolfP||p.modalidad==="LAGUNEADA"?"":lineaStb(J.map(j=>({nombre:nomAm(j.id),golpes:j.golpes,rep:j.rep,cls:"c-"+cl(j)})),par));
   return `<button class="btn volver-vivo" id="volverAm">${AM.volver==="#/partidas"?"‹ Amistosos":p.torneo_id?"‹ Torneo":"‹ Vivo"}</button>
   <h1 class="h1am">${p.torneo_id?`Línea ${p.linea} · ${esc(MODAL[p.modalidad].replace(/ \(.*\)$/,""))}`:MODAL[p.modalidad]}</h1>
   <div class="mhead">${marcador}</div>
@@ -3483,7 +3673,7 @@ function vistaAmistoso(){
   ${carga}
   ${p.estado==="CERRADA"?`<div class="aviso">Partida terminada y guardada: ${esc(p.resumen)}</div>`:""}
   ${tarjetaPlegable(!enCarga||tarjAbierta(),J.map(j=>`<span class="c-${cl(j)}">${esc(nomAm(j.id))}${totTarj(j.golpes)}</span>`).join(""),tarjetas)}
-  <p class="small muted am-info">${esc(p.cancha.nombre||"")}${p.cancha.recorrido?" "+esc(p.cancha.recorrido):""} · golpes ${p.hcp_modo==="DIFERENCIA"?"por diferencia":"completos"}${pctN(p.porcentaje)!==100?" al "+pctN(p.porcentaje)+"\u00a0%":""}${p.modalidad==="FOURBALL"?` · mejor bola ${p.p_bola}${p.p_suma?` y suma ${p.p_suma}`:""}${p.desempate?" · desempata la 2da pelota":""}`:""}</p>
+  <p class="small muted am-info">${esc(p.cancha.nombre||"")}${p.cancha.recorrido?" "+esc(p.cancha.recorrido):""} · golpes ${p.hcp_modo==="DIFERENCIA"?"por diferencia":"completos"}${pctN(p.porcentaje)!==100?" al "+pctN(p.porcentaje)+"\u00a0%":""}${p.modalidad==="FOURBALL"?` · mejor bola ${p.p_bola}${p.p_suma?` y suma ${p.p_suma}`:""}${p.desempate?" · desempata la 2da pelota":""}`:""}${wolfP?" · puntos (gana / pierde) "+reglasWolf(p.wolf):""}</p>
   ${lineaPremios(p,nomAm)}
   ${editAm}
   ${p.torneo_id?`<a class="btn sec" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="#/torneo/${p.torneo_id}">Ver la tabla del torneo</a>`:`<div class="accs">
@@ -3502,7 +3692,10 @@ function ligarAmistosos(){
   const amld=document.getElementById("amld"); if(amld) amld.onchange=()=>{ AM.ld=amld.value; };
   const amba=document.getElementById("amba"); if(amba) amba.onchange=()=>{ AM.ba=amba.value; };
   const ades=document.getElementById("adesemp"); if(ades) ades.onchange=()=>{ AM.desempate=ades.checked; };
-  if(n) n.onclick=()=>{ AM.nueva=true; AM.sel=[String(S.ses.jugador.id)]; AM.hcpEd={}; AM.pct=100; AM.hcp_modo="DIFERENCIA"; S.err=""; pintar(); };
+  if(n) n.onclick=()=>{ AM.nueva=true; AM.sel=[String(S.ses.jugador.id)]; AM.hcpEd={}; AM.pct=100; AM.hcp_modo="DIFERENCIA"; AM.wolf=wolfCfg(); S.err=""; pintar(); };
+  if(document.querySelector('[data-wfp="nw"]')) ligarWolfCfg("nw",AM.wolf);
+  document.querySelectorAll("[data-amsube]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.amsube; [AM.sel[i-1],AM.sel[i]]=[AM.sel[i],AM.sel[i-1]]; pintar(); });
+  const so=document.getElementById("amSortea"); if(so) so.onclick=()=>{ AM.sel=mezclar(AM.sel); pintar(); };
   ligarEditor("n",{pct:v=>AM.pct=v, modo:v=>AM.hcp_modo=v, get:j=>baseAm()[j], set:(j,v)=>AM.hcpEd[j]=v, nombre:nomAm});
   document.querySelectorAll(".mrow.am[data-p],[data-irp]").forEach(r=>r.onclick=()=>{ location.hash="#/partida/"+(r.dataset.p||r.dataset.irp); });
   const c=document.getElementById("cancelAm");
@@ -3547,10 +3740,11 @@ function ligarAmistosos(){
   const cr=document.getElementById("crearAm");
   if(cr) cr.onclick=async()=>{
     cr.disabled=true; cr.textContent="Creando…";
-    const lados = AM.modalidad==="FOURBALL" ? ["A","A","B","B"] : AM.modalidad==="MATCH" ? ["A","B"] : ["1","2","3"];
+    const lados = AM.modalidad==="FOURBALL" ? ["A","A","B","B"] : AM.modalidad==="MATCH" ? ["A","B"] : ["1","2","3","4"];
     const bA=baseAm(), hcps=AM.sel.map(j=>bA[j]);
     const r=await api("crearAmistoso",{token:tok(),modalidad:AM.modalidad,cancha_id:AM.cancha||(S.cat.canchas[0]||{}).id,
-      hcp_modo:AM.hcp_modo,porcentaje:AM.pct,desempate:AM.desempate?1:0,ld_hoyo:AM.ld||"",ba_hoyo:AM.ba||"",p_bola:AM.p_bola,p_suma:AM.p_suma,jugadores_json:JSON.stringify(AM.sel),lados:lados.join(","),hcps_json:JSON.stringify(hcps)},"POST");
+      hcp_modo:AM.hcp_modo,porcentaje:AM.pct,desempate:AM.desempate?1:0,ld_hoyo:AM.ld||"",ba_hoyo:AM.ba||"",p_bola:AM.p_bola,p_suma:AM.p_suma,jugadores_json:JSON.stringify(AM.sel),lados:lados.join(","),hcps_json:JSON.stringify(hcps),
+      wolf_json:AM.modalidad==="WOLF"?JSON.stringify(AM.wolf):""},"POST");
     if(!r.ok){ S.err=r.error; cr.disabled=false; pintar(); return; }
     AM.nueva=false; AM.hoyo=1; AM.act=null; traerAmistosos(); location.hash="#/partida/"+r.partida_id; refrescar(true);
   };
@@ -3558,12 +3752,14 @@ function ligarAmistosos(){
   if(v) v.onclick=()=>{ const d=AM.volver; AM.volver=null; location.hash=d||((AM.act&&AM.act.torneo_id)?"#/torneo/"+AM.act.torneo_id:"#/vivo"); };
   if(AM.act){ const pa=AM.act;
     const eh=document.getElementById("editH");
-    if(eh) eh.onclick=()=>{ AM.ed={base:Object.fromEntries(pa.jugadores.map(j=>[j.id,j.hcp])),pct:pctN(pa.porcentaje),modo:pa.hcp_modo||"DIFERENCIA"}; AM.editH=true; S.err=""; pintar(); };
+    if(eh) eh.onclick=()=>{ AM.ed={base:Object.fromEntries(pa.jugadores.map(j=>[j.id,j.hcp])),pct:pctN(pa.porcentaje),modo:pa.hcp_modo||"DIFERENCIA",wolf:wolfCfg(pa.wolf)}; AM.editH=true; S.err=""; pintar(); };
+    if(AM.editH && AM.ed && pa.modalidad==="WOLF") ligarWolfCfg("ew",AM.ed.wolf);
+    if(pa.modalidad==="WOLF" && document.querySelector(".wolfc")) ligarWolf(pWolf(pa));
     const ch=document.getElementById("cancelH"); if(ch) ch.onclick=()=>{ AM.editH=false; S.err=""; pintar(); };
     if(AM.editH && AM.ed) ligarEditor("e",{pct:v=>AM.ed.pct=v, modo:v=>AM.ed.modo=v, get:j=>AM.ed.base[j], set:(j,v)=>AM.ed.base[j]=v, nombre:nomAm});
     const gh2=document.getElementById("guardarH");
     if(gh2) gh2.onclick=async()=>{ gh2.disabled=true; gh2.textContent="Guardando…";
-      const r=await api("hcpAmistoso",{token:tok(),partida_id:pa.partida_id,hcps_json:JSON.stringify(AM.ed.base),porcentaje:AM.ed.pct,hcp_modo:AM.ed.modo},"POST");
+      const r=await api("hcpAmistoso",{token:tok(),partida_id:pa.partida_id,hcps_json:JSON.stringify(AM.ed.base),porcentaje:AM.ed.pct,hcp_modo:AM.ed.modo,wolf_json:pa.modalidad==="WOLF"?JSON.stringify(AM.ed.wolf):""},"POST");
       if(!r.ok){ S.err=r.red?"Sin señal: los handicaps no se guardaron, probá de nuevo":r.error; pintar(); return; }
       AM.act=r.partida; AM.editH=false; S.err=""; pintar(); };
   }
@@ -3572,6 +3768,8 @@ function ligarAmistosos(){
       guardado:(id,i)=>(p.jugadores.find(x=>x.id===id)||{golpes:[]}).golpes[i],
       nombre:nomAm, avatarDe:id=>avAm(id,"sm"), avanzar:h=>{ AM.hoyo=h; },
       premiosEn:h=>premiosHoyo(p,h), premios:()=>(AM.act||p).premios, linea:()=>p.jugadores.map(j=>j.id),
+      validar:p.modalidad!=="WOLF"?null:(h=>{ const w=pWolf(AM.act||p), x=w.wolfH[h-1];
+        return !wolfDelHoyo(w,h)?"Primero elijan quién es el Wolf de este hoyo":(!x.tipo?"Elegí con quién va el Wolf (o Lone / Blind Wolf) antes de guardar":""); }),
       enviar:async()=>{ const x=await enviarPendientes(); if(x.errores.length) S.err="No se pudo guardar: "+x.errores[0]; if(AM.act) await traerAmistoso(AM.act.partida_id); }});
   }
   const ca=document.getElementById("cerrarAm");
