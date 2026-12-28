@@ -1207,7 +1207,11 @@ input.in:disabled{opacity:.5}
 .chjh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px}
 .chjh .sec-t{margin:0}
 .btn.chadd{width:auto;margin:0;padding:8px 14px;font-size:13.5px;flex:none}
-.njeq{display:flex;gap:6px}.njeq button{flex:1}
+.njeq{display:flex;gap:6px}
+.njfoto{display:flex;align-items:center;gap:12px}.njfoto .btn{width:auto;margin:0;flex:1}
+.njfoto img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}
+.avwrap{position:relative;flex:none;display:inline-block}
+.avcam{position:absolute;left:-6px;bottom:-4px;width:32px;height:32px;border-radius:50%;border:2px solid var(--page);background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.25);font-size:15px;line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}.njeq button{flex:1}
 .chnuevo .row2{margin-top:2px}
 .cheqr .pcts{margin:0;flex:none}.cheqr .pcts button{padding:6px 10px;font-size:12.5px}
 .cheqr .pcts button{min-height:32px;min-width:0}
@@ -1830,7 +1834,7 @@ V.jugador = (arg) => {
   const hcpT=porT.filter(x=>x.hcp!=null).slice().sort((a,b)=>a.t-b.t);
   return `
   ${selector}
-  <section class="prof centro">${av(id,"xl",true)}<div><h1>${esc(J.tour)}</h1>
+  <section class="prof centro"><div class="avwrap">${av(id,"xl",true)}${puedeAag?`<button class="avcam" data-foto="${id}" aria-label="Cambiar la foto">📷</button>`:""}</div><div><h1>${esc(J.tour)}</h1>
     <div class="meta">${P.length} fecha${P.length===1?"":"s"} jugada${P.length===1?"":"s"}</div>
     ${equipo(id)?`<div class="teamline"><img src="${LOGO[equipo(id)]}" alt="">${EQNOM[equipo(id)]}</div>`:""}
     ${tit.length||podT.length?`<div class="ttl">${tit.map(t=>`<span>Campeón ${t}</span>`).join("")}${podT.map(x=>`<span class="alt">${x.f.pos}° en ${x.t}</span>`).join("")}</div>`:""}</div></section>
@@ -2038,6 +2042,12 @@ function perfilRadar(id){
   };
 }
 V.jugador.after = (arg) => {
+  document.querySelectorAll("[data-foto]").forEach(b=>b.onclick=async()=>{
+    const f=await elegirFoto(); if(!f) return;
+    b.disabled=true; b.textContent="⏳";
+    const r=await subirFoto(b.dataset.foto,f);
+    if(!r.ok){ await avisar("No se pudo cambiar la foto",r.error); }
+    pintar(); });
   document.querySelectorAll("[data-aag]").forEach(b=>b.onclick=async()=>{
     const j=b.dataset.aag, act=((S.cat&&S.cat.hcp_aag)||{})[j];
     const t=await pedir("Handicap AAG de "+nom(j), act?fmtH(act.hcp):"", {num:true,texto:"Dejalo vacío para borrarlo.",validar:v=>v.trim()===""?"":hcpInvalido(v)}); if(t===null) return;
@@ -2809,6 +2819,8 @@ async function apiSB(a, d = {}){
       const idx = String(d.idx || "").split(",").map(s => s.trim()).filter(Boolean).map(Number);
       return rpc("crear_cancha", { p:{ nombre:d.nombre, recorrido:d.recorrido || "", par:String(d.par || "").split(",").map(Number), idx: idx.length ? idx : null } }); }
     case "tourDatos":       return rpc("tour_datos");
+    case "fotos":           return rpc("fotos_lista");
+    case "fijarFoto":       return rpc("fijar_foto", { p_jugador:d.jugador_id });
     case "tourNuevoJugador": return rpc("tour_nuevo_jugador", { p:d });
     case "tourTemporada":   return rpc("tour_temporada", { p:{ temporada:d.temporada, nombre:d.nombre, reglas:d.reglas, equipos:d.equipos } });
     case "tourCrearFecha":  return rpc("tour_crear_fecha", { p:d });
@@ -2834,7 +2846,9 @@ function sbTiempoReal(){
     }, espera); };
     const ch = sbCliente().channel("chaqueta-vivo");
     ["avisos","cruces","eventos","sesiones","hcp_evento","partidas"]   /* avisos: uno por guardado (no uno por golpe) */
-      .forEach(tb => ch.on("postgres_changes", { event:"*", schema:"public", table:tb }, aviso));
+      .forEach(tb => ch.on("postgres_changes", { event:"*", schema:"public", table:tb }, p => {
+        if (tb === "avisos" && String((p && p.new && p.new.ultimo) || "").indexOf("foto|") === 0) traerFotos();
+        aviso(); }));
     ch.subscribe();
   }catch(e){ window.__rt = false; }
 }
@@ -4011,6 +4025,39 @@ function resumenRyder(id){
       <span class="r">${fmt(e.puntos)}<small>puntos</small></span></li>`).join("")}</ul></div>`;
 }
 
+/* ─── fotos de los jugadores subidas desde la app (bucket "fotos" de Supabase) ─── */
+const fotoUrl=(id,v)=>`${SB_URL}/storage/v1/object/public/fotos/${id}.jpg?v=${v}`;
+async function traerFotos(){
+  const r=await api("fotos"); if(!r||!r.ok) return;
+  let cambio=false; (r.fotos||[]).forEach(f=>{ const u=fotoUrl(f.jugador_id,f.version); if(FOTOS[f.jugador_id]!==u){ FOTOS[f.jugador_id]=u; cambio=true; } });
+  if(cambio) repintar();
+}
+/* recorta al centro, achica a 400×400 y la pasa a JPG */
+function fotoCuadrada(file){
+  return new Promise((ok,mal)=>{ const u=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{ const L=400, c=document.createElement("canvas"); c.width=c.height=L; const x=c.getContext("2d"), m=Math.min(im.naturalWidth,im.naturalHeight);
+      x.fillStyle="#fff"; x.fillRect(0,0,L,L);
+      x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,L,L); URL.revokeObjectURL(u);
+      c.toBlob(b=>b?ok(b):mal(new Error("No se pudo leer la foto")),"image/jpeg",0.85); };
+    im.onerror=()=>{ URL.revokeObjectURL(u); mal(new Error("Ese archivo no es una foto que se pueda leer (probá con JPG o PNG)")); };
+    im.src=u; });
+}
+async function subirFoto(id,file){
+  try{
+    const b=await fotoCuadrada(file);
+    await sbSesion();
+    const {error}=await sbCliente().storage.from("fotos").upload(id+".jpg",b,{upsert:true,contentType:"image/jpeg",cacheControl:"3600"});
+    if(error) return {ok:false,error:"No se pudo subir la foto: "+error.message};
+    const r=await api("fijarFoto",{jugador_id:+id},"POST"); if(!r.ok) return r;
+    FOTOS[id]=fotoUrl(id,r.version); return {ok:true};
+  }catch(e){ return {ok:false,error:String(e.message||e)}; }
+}
+/* elegir una foto del teléfono (cámara o galería) */
+function elegirFoto(){
+  return new Promise(ok=>{ const i=document.createElement("input"); i.type="file"; i.accept="image/*";
+    i.onchange=()=>ok(i.files&&i.files[0]||null); i.click(); });
+}
+
 /* ═════════════════════════════════════════════════════════════════
    FECHA DEL CHAQUETA
    El torneo del año (reglas editables por temporada), las fechas
@@ -4227,6 +4274,9 @@ function vistaChPick(){
       <div><label class="f" for="njA">Apellido</label><input class="in" id="njA" value="${esc(N.apellido)}" autocomplete="off"></div></div>
     <div class="row2"><div><label class="f" for="njM">Matrícula AAG</label><input class="in" id="njM" inputmode="numeric" value="${esc(N.mat)}" autocomplete="off"></div>
       <div><label class="f" for="njI">Índice AAG</label><input class="in" id="njI" inputmode="decimal" value="${esc(N.ix)}" autocomplete="off"></div></div>
+    <label class="f">Foto (opcional)</label>
+    <div class="njfoto">${N.foto?`<img src="${N.fotoUrl}" alt="">`:`<span class="av lg ini">${esc(((N.nombre[0]||"")+(N.apellido[0]||"")).toUpperCase()||"?")}</span>`}
+      <button class="btn sec" id="njF">${N.foto?"Cambiar la foto":"📷 Elegir foto"}</button></div>
     <p class="small muted" style="margin:6px 0 0">Con la matrícula entra a la app. El índice se puede actualizar después, antes de cada fecha.</p>
     ${e.R.ryder.on?`<label class="f">Equipo</label><div class="pcts njeq"><button data-njeq="bags" class="${N.eq==="bags"?"on b":""}">Bags Boys</button><button data-njeq="resto" class="${N.eq==="resto"?"on r":""}">Resto del Mundo</button></div>`:""}
     <div class="err">${esc(N.err||"")}</div>
@@ -4324,7 +4374,9 @@ function ligarChTorneo(){
   const nj=document.getElementById("chNuevoJ"); if(nj) nj.onclick=()=>{ E.nuevo={nombre:"",apellido:"",mat:"",ix:"",eq:""}; pintar(); };
   if(E.nuevo){ const N=E.nuevo, lee=()=>{ const g=id=>(document.getElementById(id)||{}).value||""; N.nombre=g("njN").trim(); N.apellido=g("njA").trim(); N.mat=g("njM").trim(); N.ix=g("njI").trim(); };
     document.querySelectorAll("[data-njeq]").forEach(b=>b.onclick=()=>{ lee(); N.eq=b.dataset.njeq; N.err=""; pintar(); });
-    const no=document.getElementById("njNo"); if(no) no.onclick=()=>{ E.nuevo=null; pintar(); };
+    const no=document.getElementById("njNo"); if(no) no.onclick=()=>{ if(N.fotoUrl) URL.revokeObjectURL(N.fotoUrl); E.nuevo=null; pintar(); };
+    const nf=document.getElementById("njF"); if(nf) nf.onclick=async()=>{ lee(); const f=await elegirFoto(); if(!f) return;
+      if(N.fotoUrl) URL.revokeObjectURL(N.fotoUrl); N.foto=f; N.fotoUrl=URL.createObjectURL(f); pintar(); };
     const ok=document.getElementById("njOk");
     if(ok) ok.onclick=async()=>{ lee();
       const ix=N.ix===""?null:Number(N.ix.replace(",","."));
@@ -4334,6 +4386,8 @@ function ligarChTorneo(){
       const r=await api("tourNuevoJugador",{nombre:N.nombre+" "+N.apellido, matricula:N.mat, hcp_index:ix},"POST");
       if(!r.ok){ N.err=r.error||"No se pudo crear"; pintar(); return; }
       const id=String(r.jugador_id);
+      if(N.foto){ ok.textContent="Subiendo la foto…"; const rf=await subirFoto(id,N.foto); if(!rf.ok) await avisar("El jugador se creó, pero la foto no se pudo subir",rf.error+". La podés cargar después desde su perfil."); }
+      if(N.fotoUrl) URL.revokeObjectURL(N.fotoUrl);
       if(S.cat){ (S.cat.jugadores=S.cat.jugadores||[]).push({id:+id,nombre:r.nombre}); if(ix!=null) (S.cat.hcp_aag=S.cat.hcp_aag||{})[id]={hcp:ix}; }
       if(CH.datos) (CH.datos.jugadores=CH.datos.jugadores||[]).push({id:+id,nombre:r.nombre,activo:true});
       E.js.push({id, sigue:true, eq:N.eq}); E.nuevo=null; E.pick=false; pintar();
@@ -4706,6 +4760,7 @@ async function arrancar(){
   const c=await api("catalogo"); if(c && c.ok) S.cat=c;
   repintar();
   traerTour();
+  traerFotos();
   sbTiempoReal();
   traerAmistosos();
   { const {r,a}=ruta(); if(r==="partida" && a && !AM.act) traerAmistoso(a); if(r==="torneo" && a) traerTorneo(a); }
