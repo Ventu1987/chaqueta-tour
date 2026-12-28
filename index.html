@@ -1080,6 +1080,22 @@ h1.h1am{margin-bottom:10px}
 .td-b{padding:10px 8px 12px}
 .td-b .tw{margin-top:0}
 .am-info{margin:4px 2px 8px}
+/* tarjetas: siempre entran a lo ancho del teléfono, sin desplazar */
+table.tarjeta{min-width:0}
+.td-b{padding:8px 4px 10px}
+@media (max-width:430px){
+  table.tarjeta .l{width:70px;padding-left:5px;font-size:12px}
+  table.tarjeta th:last-child,table.tarjeta td:last-child{width:30px}
+  table.tarjeta th{font-size:11.5px}
+  table.tarjeta .sc,table.tarjeta .sc2{width:21px;height:21px;font-size:11.5px}
+  table.tarjeta tr.clas td{font-size:9.5px;letter-spacing:-.3px}
+}
+@media (max-width:370px){
+  table.tarjeta .l{width:58px;font-size:11.5px}
+  table.tarjeta th:last-child,table.tarjeta td:last-child{width:27px}
+  table.tarjeta .sc,table.tarjeta .sc2{width:19px;height:19px;font-size:11px}
+  table.tarjeta tr.clas td{font-size:8.5px}
+}
 /* arreglos de la revisión */
 .stc.falta{color:var(--gold)}
 @media (max-width:640px){ .nav2.alfin{-webkit-mask-image:none;mask-image:none} }
