@@ -1199,11 +1199,17 @@ input.in:disabled{opacity:.5}
 .chf > div{flex:1;min-width:0}.chf b{display:block;font-size:14.5px}.chf small{color:var(--ink3);font-size:12px}
 .chf i{color:var(--ink3);font-style:normal}
 .jcard.chvivo{width:100%;margin:0 0 10px;border-color:var(--gold)}
-.cheq{display:grid;gap:6px;margin-top:4px}
-.cheqr{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.cheq{display:grid;gap:0;margin-top:4px}
+.cheqr{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;padding:7px 12px;border-top:1px solid var(--line);min-height:36px}
+.cheqr:first-child{border-top:0}
+.cheqr .chk{margin:0;min-width:0}.cheqr .chk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cheqr.no .chk span{color:var(--ink3);text-decoration:line-through}.cheqr small{color:var(--ink3);font-size:12px}
+.njeq{display:flex;gap:6px}.njeq button{flex:1}
+.chnuevo .row2{margin-top:2px}
 .cheqr .pcts{margin:0;flex:none}.cheqr .pcts button{padding:6px 10px;font-size:12.5px}
-.cheqr .pcts button.on.b{background:var(--blue);color:#fff;border-color:var(--blue)}
-.cheqr .pcts button.on.r{background:var(--gold);color:#1d1500;border-color:var(--gold)}
+.cheqr .pcts button{min-height:32px;min-width:0}
+.pcts button.on.b,:root[data-theme="dark"] .pcts button.on.b{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pcts button.on.r,:root[data-theme="dark"] .pcts button.on.r{background:var(--gold);color:#1d1500;border-color:var(--gold)}
 .chj{display:grid;grid-template-columns:1fr 60px 34px 54px;align-items:center;gap:6px;padding:7px 12px;border-top:1px solid var(--line)}
 .chj:first-child{border-top:0}
 .chj .chk{margin:0;font-size:13.5px;min-width:0}.chj .chk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2800,6 +2806,7 @@ async function apiSB(a, d = {}){
       const idx = String(d.idx || "").split(",").map(s => s.trim()).filter(Boolean).map(Number);
       return rpc("crear_cancha", { p:{ nombre:d.nombre, recorrido:d.recorrido || "", par:String(d.par || "").split(",").map(Number), idx: idx.length ? idx : null } }); }
     case "tourDatos":       return rpc("tour_datos");
+    case "tourNuevoJugador": return rpc("tour_nuevo_jugador", { p:d });
     case "tourTemporada":   return rpc("tour_temporada", { p:{ temporada:d.temporada, nombre:d.nombre, reglas:d.reglas, equipos:d.equipos } });
     case "tourCrearFecha":  return rpc("tour_crear_fecha", { p:d });
     case "tourCerrarFecha": return rpc("tour_cerrar_fecha", { p_fecha:d.fecha_id, p:{ resultados:d.resultados, ryder:d.ryder } });
@@ -4187,15 +4194,53 @@ const canNomCat=cid=>{ const c=((S.cat&&S.cat.canchas)||[]).find(x=>+x.id===+cid
 /* el torneo del año: reglas y equipos */
 function chEdIni(t){
   const R=JSON.parse(JSON.stringify(reglasDe(t))), x=(CH.datos.temporadas||[]).find(s=>+s.temporada===+t);
-  let eq=chEquipos(t); if(!Object.keys(eq).length){ const c=(S.cat&&S.cat.equipos)||{}; Object.keys(c).forEach(k=>eq[k]=c[k]==="bag"?"bags":"resto"); }
-  CH.ed={t, existe:!!x, nombre:x?x.nombre:"Chaqueta LIV "+t, R, eq};
+  const {ids,eq}=x?chParticipantes(t):chUltimoTorneo(t);
+  CH.ed={t, existe:!!x, nombre:x?x.nombre:"Chaqueta LIV "+t, R, js:ids.map(id=>({id:String(id), sigue:true, eq:eq[String(id)]||""})), pick:false, nuevo:null};
+}
+/* los que juegan un torneo del año: la lista guardada en sus reglas, o los de sus equipos */
+function chParticipantes(t){
+  const R=reglasDe(t), eq=chEquipos(t);
+  const ids=Array.isArray(R.jugadores)&&R.jugadores.length?R.jugadores.map(String):Object.keys(eq);
+  return {ids, eq};
+}
+/* para un torneo nuevo: los del último torneo (de la app o, si no hay, de la planilla), con su equipo */
+function chUltimoTorneo(t){
+  const prev=chTemporadas().filter(x=>x<t).pop();
+  if(prev!=null){ const p=chParticipantes(prev); if(p.ids.length) return p; }
+  const eq={}, ids=new Set();
+  if(DB){ const ts=DB.temporadas.filter(x=>x<t), tu=ts.length?Math.max(...ts):null;
+    if(tu!=null){ DB.eq.filter(e=>e.t===tu).forEach(e=>{ ids.add(String(e.jid)); eq[String(e.jid)]=e.eq.toUpperCase().startsWith("BAGS")?"bags":"resto"; });
+      if(!ids.size) DB.res.filter(r=>r.t===tu).forEach(r=>ids.add(String(r.jid))); } }
+  if(!ids.size){ const c=(S.cat&&S.cat.equipos)||{}; Object.keys(c).forEach(k=>{ ids.add(String(k)); eq[String(k)]=c[k]==="bag"?"bags":"resto"; }); }
+  return {ids:[...ids], eq};
+}
+function vistaChPick(){
+  const e=CH.ed; if(!e||!e.pick) return "";
+  const usados=new Set(e.js.map(j=>j.id)), js=((S.cat&&S.cat.jugadores)||[]).filter(j=>!usados.has(String(j.id))).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  const N=e.nuevo;
+  if(N) return `<div class="hoja" role="dialog" aria-modal="true"><div class="caja chnuevo">
+    <h3>Jugador nuevo</h3>
+    <div class="row2"><div><label class="f" for="njN">Nombre</label><input class="in" id="njN" value="${esc(N.nombre)}" autocomplete="off"></div>
+      <div><label class="f" for="njA">Apellido</label><input class="in" id="njA" value="${esc(N.apellido)}" autocomplete="off"></div></div>
+    <div class="row2"><div><label class="f" for="njM">Matrícula AAG</label><input class="in" id="njM" inputmode="numeric" value="${esc(N.mat)}" autocomplete="off"></div>
+      <div><label class="f" for="njI">Índice AAG</label><input class="in" id="njI" inputmode="decimal" value="${esc(N.ix)}" autocomplete="off"></div></div>
+    <p class="small muted" style="margin:6px 0 0">Con la matrícula entra a la app. El índice se puede actualizar después, antes de cada fecha.</p>
+    ${e.R.ryder.on?`<label class="f">Equipo</label><div class="pcts njeq"><button data-njeq="bags" class="${N.eq==="bags"?"on b":""}">Bags Boys</button><button data-njeq="resto" class="${N.eq==="resto"?"on r":""}">Resto del Mundo</button></div>`:""}
+    <div class="err">${esc(N.err||"")}</div>
+    <div class="row2" style="margin-top:10px"><button class="btn sec" id="njNo">Volver</button><button class="btn" id="njOk">Crear y agregar</button></div></div></div>`;
+  return `<div class="hoja" role="dialog" aria-modal="true"><div class="caja picker">
+    <h3>Agregar al torneo</h3>
+    <button class="btn" id="chNuevoJ" style="margin:0 0 10px">+ Jugador nuevo (no está en la app)</button>
+    ${js.length?`<input type="search" id="chbus" placeholder="O buscá uno que ya está en la app…" autocomplete="off">
+    <div class="ops">${js.map(j=>`<button data-chadd="${j.id}" data-nom="${esc(j.nombre.toLowerCase())}">${avAm(String(j.id),"sm")}<span>${esc(j.nombre)}</span></button>`).join("")}</div>`:""}
+    <button class="btn sec" id="chPickNo" style="margin-top:10px">Cerrar</button></div></div>`;
 }
 function vistaChTorneo(){
   const e=CH.ed; if(!e) return `<div class="load">Cargando…</div>`;
   const R=e.R, L=a=>a.join(", ");
   const n=(id,v,lab,extra="")=>`<div><label class="f" for="${id}">${lab}</label><input class="in" id="${id}" inputmode="decimal" value="${esc(String(v))}" ${extra}></div>`;
-  const js=((S.cat&&S.cat.jugadores)||[]).slice().sort((a,b)=>a.nombre.localeCompare(b.nombre));
-  const cnt=k=>Object.values(e.eq).filter(v=>v===k).length;
+  const js=e.js.slice().sort((a,b)=>(b.sigue-a.sigue)||nomJ(a.id).localeCompare(nomJ(b.id)));
+  const siguen=e.js.filter(j=>j.sigue), cnt=k=>siguen.filter(j=>j.eq===k).length;
   return `<a class="atras" href="#/chaqueta">‹ Fecha del Chaqueta</a>
   <h1>${e.existe?"Reglas del torneo "+e.t:"Torneo del año"}</h1>
   <p class="lead">Lo que se defina acá vale para todas las fechas de la temporada. Viene propuesto lo del reglamento 2026: confirmalo o cambialo.</p>
@@ -4224,13 +4269,15 @@ function vistaChTorneo(){
     <p class="small muted">Empates: se reparten los puntos de los puestos. Solo el 1° se desempata, por los últimos 9, 6 y 3 hoyos con handicap proporcional.</p>
     <h3>Pre Ryder</h3>
     <label class="chk"><input type="checkbox" id="chRy" ${R.ryder.on?"checked":""}> Se juega la Pre Ryder en cada fecha</label>
-    ${R.ryder.on?`<div class="row3">${n("chRg",R.ryder.gana,"Ganar")}${n("chRe",R.ryder.empate,"Empate")}${n("chRa",R.ryder.ausente,"Si falta el rival")}</div>
-    <label class="f">Equipos (Bags ${cnt("bags")} · Resto ${cnt("resto")})</label>
-    <div class="cheq">${js.map(j=>{ const v=e.eq[String(j.id)]||""; return `<div class="cheqr"><span>${esc(j.nombre)}</span><div class="pcts">
-      <button data-cheq="${j.id}:bags" class="${v==="bags"?"on b":""}">Bags</button><button data-cheq="${j.id}:resto" class="${v==="resto"?"on r":""}">Resto</button><button data-cheq="${j.id}:" class="${v?"":"on"}">—</button></div></div>`; }).join("")}</div>`:""}
+    ${R.ryder.on?`<div class="row3">${n("chRg",R.ryder.gana,"Ganar")}${n("chRe",R.ryder.empate,"Empate")}${n("chRa",R.ryder.ausente,"Si falta el rival")}</div>`:""}
   </div>
+  <div class="sec-t">Jugadores · ${siguen.length}${R.ryder.on?` (Bags ${cnt("bags")} · Resto ${cnt("resto")})`:""}</div>
+  <p class="small muted" style="margin:0 4px 8px">${e.existe?"Los que juegan este torneo.":"Vienen los del último torneo: destildá a los que no siguen."}${R.ryder.on?" Tocá el equipo para cambiarlo.":""}</p>
+  <div class="card cheq">${js.map(j=>`<div class="cheqr ${j.sigue?"":"no"}"><label class="chk"><input type="checkbox" data-chsig="${j.id}" ${j.sigue?"checked":""}><span>${esc(nomJ(j.id))}</span></label>
+    ${R.ryder.on&&j.sigue?`<div class="pcts"><button data-cheq="${j.id}:bags" class="${j.eq==="bags"?"on b":""}">Bags</button><button data-cheq="${j.id}:resto" class="${j.eq==="resto"?"on r":""}">Resto</button></div>`:j.sigue?"":`<small>no sigue</small>`}</div>`).join("")}</div>
+  <button class="btn sec" id="chAddJ" style="margin-top:10px">+ Agregar jugador</button>
   <button class="btn" id="chGuardaT" style="margin-top:12px">${e.existe?"Guardar los cambios":"Crear el torneo "+e.t}</button>
-  <div class="err">${esc(CH.err)}</div>`;
+  <div class="err">${esc(CH.err)}</div>${vistaChPick()}`;
 }
 function leerReglas(){
   const v=id=>{ const el=document.getElementById(id); return el?el.value:null; };
@@ -4263,14 +4310,44 @@ function validarReglas(o){
 function ligarChTorneo(){
   document.querySelectorAll(".chform input").forEach(x=>x.addEventListener("change",()=>{ CH.ed.R=leerReglas(); const n=document.getElementById("chNom"); if(n) CH.ed.nombre=n.value;
     const tt=document.getElementById("chT"); if(tt&&!CH.ed.existe) CH.ed.t=+tt.value||CH.ed.t; if(x.id==="chRy"||x.id==="chMe") pintar(); }));
-  document.querySelectorAll("[data-cheq]").forEach(b=>b.onclick=()=>{ CH.ed.R=leerReglas(); const [id,v]=b.dataset.cheq.split(":"); if(v) CH.ed.eq[id]=v; else delete CH.ed.eq[id]; pintar(); });
+  const E=CH.ed, jj=id=>E.js.find(j=>j.id===id);
+  document.querySelectorAll("[data-cheq]").forEach(b=>b.onclick=()=>{ E.R=leerReglas(); const [id,v]=b.dataset.cheq.split(":"); jj(id).eq=v; pintar(); });
+  document.querySelectorAll("[data-chsig]").forEach(b=>b.onchange=()=>{ E.R=leerReglas(); jj(b.dataset.chsig).sigue=b.checked; pintar(); });
+  const ad=document.getElementById("chAddJ"); if(ad) ad.onclick=()=>{ E.R=leerReglas(); E.pick=true; E.nuevo=null; pintar(); };
+  const pn=document.getElementById("chPickNo"); if(pn) pn.onclick=()=>{ E.pick=false; pintar(); };
+  const bu=document.getElementById("chbus"); if(bu) bu.oninput=()=>{ const q=bu.value.trim().toLowerCase(); document.querySelectorAll("[data-chadd]").forEach(x=>x.style.display=x.dataset.nom.includes(q)?"":"none"); };
+  document.querySelectorAll("[data-chadd]").forEach(x=>x.onclick=()=>{ const id=x.dataset.chadd, c=(S.cat&&S.cat.equipos)||{};
+    E.js.push({id, sigue:true, eq:c[id]==="bag"?"bags":c[id]==="resto"?"resto":""}); E.pick=false; pintar(); });
+  const nj=document.getElementById("chNuevoJ"); if(nj) nj.onclick=()=>{ E.nuevo={nombre:"",apellido:"",mat:"",ix:"",eq:""}; pintar(); };
+  if(E.nuevo){ const N=E.nuevo, lee=()=>{ const g=id=>(document.getElementById(id)||{}).value||""; N.nombre=g("njN").trim(); N.apellido=g("njA").trim(); N.mat=g("njM").trim(); N.ix=g("njI").trim(); };
+    document.querySelectorAll("[data-njeq]").forEach(b=>b.onclick=()=>{ lee(); N.eq=b.dataset.njeq; N.err=""; pintar(); });
+    const no=document.getElementById("njNo"); if(no) no.onclick=()=>{ E.nuevo=null; pintar(); };
+    const ok=document.getElementById("njOk");
+    if(ok) ok.onclick=async()=>{ lee();
+      const ix=N.ix===""?null:Number(N.ix.replace(",","."));
+      N.err=!N.nombre||!N.apellido?"Poné nombre y apellido":!N.mat?"Poné la matrícula AAG (con ella entra a la app)":ix!=null&&(isNaN(ix)||ix<-10||ix>54)?"El índice va de -10 a 54":E.R.ryder.on&&!N.eq?"Elegí el equipo":"";
+      if(N.err){ pintar(); return; }
+      ok.disabled=true; ok.textContent="Creando…";
+      const r=await api("tourNuevoJugador",{nombre:N.nombre+" "+N.apellido, matricula:N.mat, hcp_index:ix},"POST");
+      if(!r.ok){ N.err=r.error||"No se pudo crear"; pintar(); return; }
+      const id=String(r.jugador_id);
+      if(S.cat){ (S.cat.jugadores=S.cat.jugadores||[]).push({id:+id,nombre:r.nombre}); if(ix!=null) (S.cat.hcp_aag=S.cat.hcp_aag||{})[id]={hcp:ix}; }
+      if(CH.datos) (CH.datos.jugadores=CH.datos.jugadores||[]).push({id:+id,nombre:r.nombre,activo:true});
+      E.js.push({id, sigue:true, eq:N.eq}); E.nuevo=null; E.pick=false; pintar();
+      api("catalogo").then(c=>{ if(c&&c.ok){ S.cat=c; } }); }; }
   const g=document.getElementById("chGuardaT");
   if(g) g.onclick=async()=>{ CH.ed.R=leerReglas(); const n=document.getElementById("chNom"); if(n) CH.ed.nombre=n.value;
     const tt=document.getElementById("chT"); if(tt&&!CH.ed.existe) CH.ed.t=+tt.value;
     const m=validarReglas(CH.ed.R); if(m){ CH.err=m; pintar(); return; }
     if(!CH.ed.existe&&chTemporadas().includes(+CH.ed.t)){ CH.err="Ese año ya tiene torneo: editalo desde la pantalla del torneo"; pintar(); return; }
+    const siguen=CH.ed.js.filter(j=>j.sigue);
+    if(!siguen.length){ CH.err="Marcá a los jugadores del torneo"; pintar(); return; }
+    const sinEq=CH.ed.R.ryder.on?siguen.filter(j=>!j.eq):[];
+    if(sinEq.length){ CH.err="Falta el equipo de "+sinEq.map(j=>nomJ(j.id)).join(", "); pintar(); return; }
+    CH.ed.R.jugadores=siguen.map(j=>+j.id);
+    const equipos={}; if(CH.ed.R.ryder.on) siguen.forEach(j=>equipos[j.id]=j.eq);
     g.disabled=true; g.textContent="Guardando…";
-    const r=await api("tourTemporada",{temporada:CH.ed.t,nombre:CH.ed.nombre,reglas:CH.ed.R,equipos:CH.ed.R.ryder.on?CH.ed.eq:undefined},"POST");
+    const r=await api("tourTemporada",{temporada:CH.ed.t,nombre:CH.ed.nombre,reglas:CH.ed.R,equipos},"POST");
     if(!r.ok){ CH.err=r.error||"No se pudo guardar"; pintar(); return; }
     CH.err=""; CH.ed=null; await traerTour(); location.hash="#/chaqueta"; };
 }
@@ -4278,8 +4355,7 @@ function ligarChTorneo(){
 /* armar una fecha: quiénes juegan, con qué handicap y en qué línea */
 function chNfIni(){
   const t=chActual(), R=reglasDe(t), fs=chFechas(t), n=fs.reduce((a,f)=>Math.max(a,f.numero),0)+1;
-  const eq=chEquipos(t), act=((S.cat&&S.cat.jugadores)||[]);
-  const ids=(Object.keys(eq).length?Object.keys(eq):act.map(j=>String(j.id)));
+  const {ids,eq}=chParticipantes(t);
   const aag=(S.cat&&S.cat.hcp_aag)||{};
   const js=ids.map(id=>({id, equipo:eq[id]||"", juega:true, ix:aag[id]?String(aag[id].hcp):"", linea:0})).sort((a,b)=>nomJ(a.id).localeCompare(nomJ(b.id)));
   const prev=chFechas(t).slice(-1)[0], ordPrev={}; if(prev) chInscriptos(prev.id).forEach(i=>ordPrev[String(i.jugador_id)]=i.orden??99);
