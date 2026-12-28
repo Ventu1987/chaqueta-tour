@@ -9,6 +9,14 @@ begin;
 alter table partidas add column if not exists wolf jsonb;
 alter table torneos  add column if not exists wolf jsonb;
 
+-- las tablas solo aceptaban las modalidades viejas: se suma WOLF
+alter table partidas drop constraint if exists partidas_modalidad_check;
+alter table partidas add constraint partidas_modalidad_check
+  check (modalidad in ('MATCH','P420','FOURBALL','WOLF','STABLEFORD','MEDAL','LAGUNEADA'));
+alter table torneos drop constraint if exists torneos_modalidad_check;
+alter table torneos add constraint torneos_modalidad_check
+  check (modalidad in ('MATCH','P420','FOURBALL','WOLF','STABLEFORD','MEDAL','LAGUNEADA'));
+
 -- 2) la elección del Wolf en cada hoyo: con quién va (SOCIO), solo (LONE) o a ciegas (BLIND)
 create table if not exists wolf_hoyos (
   partida_id  text not null references partidas(id) on delete cascade,
